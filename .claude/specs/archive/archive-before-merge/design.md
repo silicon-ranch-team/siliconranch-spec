@@ -32,6 +32,7 @@ exit 1: a changed spec is in progress, or the base branch was not found
 - [x] TODO-3: `srsp pre-merge` command (FR4)
 - [x] TODO-4: CI step, docs, and changelog (FR5)
 - [x] TODO-5: Clear `srsp doctor` message when no spec is active (FR2)
+- [x] TODO-6: Regular PR archives in its last commit once open; partial PRs archive once at the end of the series (FR1, FR6)
 
 ## Testing Strategy
 - **Integration (`node --test`)**: run `srsp pre-merge` and `srsp doctor` in temporary Git repositories. Covers FR4 and FR5.

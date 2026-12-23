@@ -58,6 +58,7 @@ review-approved -> cancelled
 committed -> pr-created
 committed -> cancelled
 pr-created -> applied
+pr-created -> implementing (partial PR, more parts to come)
 pr-created -> cancelled
 applied -> done
 applied -> archived
@@ -117,9 +118,15 @@ When `/srsp-resume` or a skill boundary check needs to recommend the next comman
 
 ## Finalize Before Merge
 
-A spec is finalized (`done`, `archived`, or `cancelled`) on its feature branch, **after** its PR is opened and **before** the PR is merged into the development branch. The merged code then contains the finished spec, and the PR link is already recorded in it.
+A finalized spec is **always** archived (`done`, `archived`, or `cancelled`) before its work is merged into the development branch. There is no option to skip it.
 
-- `/srsp-apply` offers `/srsp-archive` as its last step.
+- **Regular PR.** Once the feature is complete and the PR is open, the archive is the last commit on the PR branch. The PR link is saved in the archived spec.
+- **Partial PRs.** When the work is split into several PRs from sub-branches into one parent branch (`feat/`, `fix/`, `chore/`, `ci/`, `release/`), the spec is archived only once: in the last partial PR, or after all partial PRs are merged, as a last commit on the parent branch. Earlier partial PRs never archive it.
+
+- **Hotfix PRs** into the production branch are never partial. They archive in their last commit, like a regular PR.
+- Every partial PR link is kept in the Decision Log; `pr-url` holds the latest one. After a partial PR with more parts to come, the spec moves from `pr-created` back to `implementing`.
+
+- `/srsp-apply` archives as its last step and asks, for a PR into any branch other than the development or production branch, whether it is a partial PR and whether it is the last one.
 - `/srsp-archive` refuses to commit on the development or production branch.
 - `srsp pre-merge` fails when a spec changed on the branch is still active at `implementing` or a later stage. Draft specs (`submitted` to `proposal-approved`) can be merged for review.
 

@@ -44,7 +44,7 @@ Generates a health and traceability report for all specs (or only active specs).
 
 Checks the specs changed on the current branch compared with `--base` (default: `development`; `origin/<base>` is used if the local branch is missing). It fails when one of them is still active at `implementing` or a later stage, which means it has not been archived, marked done, or cancelled yet. Use `--ignore` for specs that are meant to stay active, such as an example spec.
 
-To enforce this on GitHub, add this step to the workflow that checks pull requests into your development branch:
+To enforce this on GitHub, add this step to the workflow that checks pull requests into your development branch. Run it only on PRs into the development branch: partial PRs into a parent branch would fail while their spec is still in progress.
 
 ```yaml
 - name: Check specs are archived before merge

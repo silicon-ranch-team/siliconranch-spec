@@ -114,7 +114,7 @@ Create a pull request for the active spec. This is an engineer-triggered action 
 
 7. **Confirm to the engineer.**
    - Show the PR URL.
-   - Remind the engineer: archive the spec on this branch with `/srsp-archive` and push that change before merging. The `srsp pre-merge` check fails until then.
+   - Remind the engineer: for a regular PR, archive the spec now with `/srsp-archive` as the last commit on this branch and push it before merging; the `srsp pre-merge` check fails until then. For a partial PR, archive only at the last partial PR, or on the parent branch after all partial PRs are merged.
 
 ## Rules
 

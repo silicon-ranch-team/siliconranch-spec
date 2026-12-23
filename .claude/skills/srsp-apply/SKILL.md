@@ -82,7 +82,7 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
      - `verified` — ask: `Proceed to engineer review`, `Re-run tests`, `Return to implementation`, or `Cancel`.
      - `review-approved` — ask: `Commit`, `Skip commit and create PR`, `Skip commit and PR`, or `Go back`.
      - `committed` — ask: `Create PR`, `Skip PR`, or `Go back`.
-     - `pr-created` — finalize to `applied`, then go to Step 14 (archive before merge).
+     - `pr-created` — go to Step 13 (find the PR type, then finalize).
      - `applied` — go to Step 14 (archive before merge).
    - Update `spec.md` metadata and Decision Log when the resume point is selected.
    - Append to Decision Log using the format from `docs/state-machine.md`:
@@ -146,6 +146,7 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
 
 11. **Commit (`/srsp-commit` behavior, engineer-triggered).**
    - Generate a commit message draft from the spec title and tasks.
+   - Do not archive the spec in this commit. It is archived in the last commit on the PR branch once the PR is open (Step 14).
    - Apply `commit-prefix` from `.srsp-config.md` if set (non-empty).
    - Show files to commit and the message.
    - Ask the engineer:
@@ -173,8 +174,16 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
    - If PR skipped, append:
      - `<timestamp> [pr-created] PR skipped: <reason>`
 
-13. **Finalize apply.**
-   - Update `spec.md` metadata:
+13. **Find the PR type, then finalize apply.**
+   - Classify the PR by its target branch:
+     - **Regular PR** — targets the development branch.
+     - **Hotfix PR** — targets the production branch. Hotfixes go straight to what is broken, so a PR into the production branch is never a partial PR. Treat it as a regular PR and never offer the partial PR choices.
+     - **Any other target** (for example a parent branch set through `base-branch` or `pr-target`) — ask: `Partial PR into a parent branch` or `Regular PR`.
+   - For a partial PR, ask: `Last partial PR`, `More partial PRs to come`, or `All partial PRs are merged`.
+   - Record every partial PR link in the Decision Log, so all of them are kept. `pr-url` holds the latest one:
+     - `<timestamp> [pr-created] partial PR <n> opened: <url>`
+   - If the answer is `More partial PRs to come`: do not finalize and do not archive. Set `stage: implementing`, update `stage-changed-at` and `updated`, append `<timestamp> [implementing] partial PR <n> opened, more to come: archive at the last partial PR`, and stop. The next part continues with `/srsp-apply`.
+   - Otherwise update `spec.md` metadata:
      - `stage: applied`
      - `applied: <ISO timestamp>`
      - `updated: <ISO timestamp>`
@@ -182,13 +191,15 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
    - Append to Decision Log using the format from `docs/state-machine.md`:
      - `<timestamp> [applied] apply complete: implemented, verified, reviewed, committed, PR created/skipped`
 
-14. **Archive before merge.**
-   - The spec must be archived on this feature branch before the branch is merged into the development branch, so the merged code includes the finished spec. `srsp pre-merge` fails the PR check otherwise.
-   - Ask the engineer:
-     - `Archive now` (recommended) — invoke `/srsp-archive` on this branch. The PR link is already recorded, so the archived spec keeps it.
-     - `Archive later, before merge` — remind the engineer that the merge must wait for `/srsp-archive`, and stop.
-   - Append to Decision Log:
-     - `<timestamp> [applied] archive timing: <now | later, before merge>`
+14. **Archive (required).**
+   - Every finalized spec is archived before its work is merged into the development or production branch, so the merged code includes the finished spec. `srsp pre-merge` fails the PR check otherwise. There is no option to skip it.
+   - By PR type (from Step 13):
+     - **Regular or hotfix PR** — the work is complete and the PR is open. Invoke `/srsp-archive` now; the archive is the last commit on this PR branch, and the PR link is already saved in the spec.
+     - **Last partial PR** — invoke `/srsp-archive` now, as the last commit on this partial PR.
+     - **All partial PRs are merged** — switch to the parent branch, pull it, and invoke `/srsp-archive` there as the last commit before the parent branch's PR into the development branch.
+   - If the engineer stops before archiving, `/srsp-resume` returns here, and the PR must not be merged until it is done.
+   - Append to Decision Log before the archive:
+     - `<timestamp> [applied] archive: <regular PR, last commit | hotfix PR, last commit | last partial PR | parent branch after partial PRs>`
 
 ## Rules
 
@@ -200,4 +211,5 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
 - All outcomes are recorded in `spec.md` metadata and Decision Log.
 - On re-entry, always detect the current sub-stage and offer to resume from there.
 - Stage transitions and Decision Log format must follow `docs/state-machine.md`.
-- Archive the spec on the feature branch before it is merged, never afterwards on the development branch.
+- Always archive a finalized spec before it is merged: in the last commit of a regular or hotfix PR once it is open, or once at the end of a partial PR series. Never skip it, and never archive afterwards on the development branch.
+- Never offer partial PRs for the production branch.

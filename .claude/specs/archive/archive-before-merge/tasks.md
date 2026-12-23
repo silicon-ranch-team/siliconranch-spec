@@ -12,6 +12,7 @@ generated: 2026-12-11
 - [x] Task-3: Add `srsp pre-merge` ← TODO-3
 - [x] Task-4: Add the CI step, docs, and changelog entry ← TODO-4
 - [x] Task-5: Improve the `srsp doctor` message ← TODO-5
+- [x] Task-6: Update `/srsp-apply` Step 14, `/srsp-archive`, `/srsp-pr`, docs, and changelog for regular and partial PRs ← TODO-6
 
 ## Verification Tasks
 - [ ] Verify-1: Manual check of the archive choices after a PR (FR1)
@@ -19,9 +20,10 @@ generated: 2026-12-11
 - [ ] Verify-3: Manual check of the warning on `development` (FR3)
 - [x] Verify-4: Tests for in-progress, draft, done, archived, and ignored specs, and a missing base branch (FR4)
 - [ ] Verify-5: CI fails on an unarchived, implemented spec (FR5)
+- [ ] Verify-6: Manual check of partial PRs: an earlier partial PR does not archive; the last one, or a last commit on the parent branch, does (FR6)
 
 ## Review / Release Tasks
 - [x] Engineer review and approval
-- [ ] Engineer commits approved changes
-- [ ] Engineer creates pull request
-- [ ] Archive this spec on the feature branch before merging
+- [x] Engineer commits approved changes
+- [x] Engineer creates pull request
+- [x] Archive this spec on the feature branch before merging
