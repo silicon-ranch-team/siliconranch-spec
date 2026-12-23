@@ -40,6 +40,19 @@ Validates the active spec's metadata, stage value, and required artifacts.
 
 Generates a health and traceability report for all specs (or only active specs). Lists specs by stage and age, flags stale specs, and shows a lightweight coverage score derived from the `trace` frontmatter field.
 
+### `srsp pre-merge [--base <branch>] [--ignore <spec>[,<spec>]]`
+
+Checks the specs changed on the current branch compared with `--base` (default: `development`; `origin/<base>` is used if the local branch is missing). It fails when one of them is still active at `implementing` or a later stage, which means it has not been archived, marked done, or cancelled yet. Use `--ignore` for specs that are meant to stay active, such as an example spec.
+
+To enforce this on GitHub, add this step to the workflow that checks pull requests into your development branch:
+
+```yaml
+- name: Check specs are archived before merge
+  run: npx silicon-ranch-spec pre-merge --base ${{ github.base_ref }}
+```
+
+The checkout step needs `fetch-depth: 0` so the base branch is available. To block the merge, mark this check as required in the branch protection settings.
+
 ### `srsp help`
 
 Displays command help.

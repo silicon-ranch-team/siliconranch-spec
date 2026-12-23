@@ -86,6 +86,7 @@ The framework is designed to be used sequentially. Each command produces or refi
 5. **`/srsp-archive`** — Mark the spec done, archive it, or cancel it.
    - Shows the final spec state.
    - Options: **Done / Archive / Cancel**.
+   - Runs on the feature branch before the PR is merged, so the merged code contains the finished spec. `srsp pre-merge` can enforce this in CI.
    - Updates `spec.md` metadata and Decision Log.
 
 6. **`/srsp-reopen`** — Reopen a done, archived, or cancelled spec.
@@ -215,6 +216,8 @@ srsp start <spec-name>    # Create a new spec with stubs and set it active
 srsp status               # Show active spec and list all specs
 srsp switch <spec-name>   # Change the active spec
 srsp doctor               # Validate the active spec metadata and artifacts
+srsp report               # Health and traceability report for all specs
+srsp pre-merge            # Fail if a spec on this branch is not archived yet
 srsp help                 # Show help
 ```
 

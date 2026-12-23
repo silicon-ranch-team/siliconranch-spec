@@ -115,6 +115,16 @@ When `/srsp-resume` or a skill boundary check needs to recommend the next comman
 5. `/srsp-reopen` moves a spec from `done`, `archived`, or `cancelled` to `reopened`, then to `submitted` or `exploring`.
 6. `/srsp-delete` permanently removes a spec; it does not change `stage`.
 
+## Finalize Before Merge
+
+A spec is finalized (`done`, `archived`, or `cancelled`) on its feature branch, **after** its PR is opened and **before** the PR is merged into the development branch. The merged code then contains the finished spec, and the PR link is already recorded in it.
+
+- `/srsp-apply` offers `/srsp-archive` as its last step.
+- `/srsp-archive` refuses to commit on the development or production branch.
+- `srsp pre-merge` fails when a spec changed on the branch is still active at `implementing` or a later stage. Draft specs (`submitted` to `proposal-approved`) can be merged for review.
+
+The stages and transitions above do not change; only the timing does.
+
 ## Decision Log Format
 
 Every stage change, refinement, test run, review action, commit, PR, and finalization must be recorded in `spec.md` under `## Decision Log` using the format:

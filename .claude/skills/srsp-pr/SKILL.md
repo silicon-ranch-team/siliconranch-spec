@@ -113,6 +113,8 @@ Create a pull request for the active spec. This is an engineer-triggered action 
    - Append: `<timestamp> [pr-created] PR opened: <url>`
 
 7. **Confirm to the engineer.**
+   - Show the PR URL.
+   - Remind the engineer: archive the spec on this branch with `/srsp-archive` and push that change before merging. The `srsp pre-merge` check fails until then.
 
 ## Rules
 

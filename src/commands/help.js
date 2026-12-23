@@ -10,6 +10,8 @@ Commands:
   switch     Switch the active spec.
   doctor     Validate the active spec metadata and artifacts.
   report     Generate a health and traceability report for all specs.
+  pre-merge  Fail if a spec changed on this branch is still in progress
+             (use --base <branch> and --ignore <spec>).
   help       Show this help message.
 
 For the full workflow, use these commands inside Claude Code:
