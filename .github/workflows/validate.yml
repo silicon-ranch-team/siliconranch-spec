@@ -30,6 +30,10 @@ jobs:
       - name: Validate spec frontmatter
         run: node .github/scripts/validate-specs.js
 
+      - name: Check specs are archived before merge
+        if: ${{ github.base_ref == 'development' }}
+        run: node bin/srsp.js pre-merge --base ${{ github.base_ref }} --ignore example-todo-api
+
       - name: Detect changed files
         id: changed-files
         run: |

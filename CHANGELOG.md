@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `srsp pre-merge` fails when a spec changed on the current branch is still in progress, so specs are archived before their feature branch is merged.
+- The `Validate PR` workflow runs `srsp pre-merge` on pull requests into `development`.
+
+### Changed
+- `/srsp-apply` ends by offering to archive the spec on the feature branch, after the PR is opened and before it is merged.
+- `/srsp-archive` warns on `development`, `main`, or `master`, offers to switch to the feature branch or create a cleanup branch, and provides a commit message for the spec change. The engineer commits and pushes by default.
+- `/srsp-pr` reminds the engineer to archive the spec before merging.
+
+### Fixed
+- `srsp doctor` now says "No active spec" when `active-spec.txt` is empty, for example after archiving.
+
 ## [0.2.3] - 2026-07-31
 
 ### Added

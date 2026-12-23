@@ -82,8 +82,8 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
      - `verified` — ask: `Proceed to engineer review`, `Re-run tests`, `Return to implementation`, or `Cancel`.
      - `review-approved` — ask: `Commit`, `Skip commit and create PR`, `Skip commit and PR`, or `Go back`.
      - `committed` — ask: `Create PR`, `Skip PR`, or `Go back`.
-     - `pr-created` — finalize to `applied` and recommend `/srsp-archive`.
-     - `applied` — inform the engineer and recommend `/srsp-archive`.
+     - `pr-created` — finalize to `applied`, then go to Step 14 (archive before merge).
+     - `applied` — go to Step 14 (archive before merge).
    - Update `spec.md` metadata and Decision Log when the resume point is selected.
    - Append to Decision Log using the format from `docs/state-machine.md`:
      - `<timestamp> [<new-stage>] apply resumed: ready to continue from <stage>`
@@ -181,7 +181,14 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
      - `stage-changed-at: <ISO timestamp>`
    - Append to Decision Log using the format from `docs/state-machine.md`:
      - `<timestamp> [applied] apply complete: implemented, verified, reviewed, committed, PR created/skipped`
-   - Recommend `/srsp-archive` to finalize.
+
+14. **Archive before merge.**
+   - The spec must be archived on this feature branch before the branch is merged into the development branch, so the merged code includes the finished spec. `srsp pre-merge` fails the PR check otherwise.
+   - Ask the engineer:
+     - `Archive now` (recommended) — invoke `/srsp-archive` on this branch. The PR link is already recorded, so the archived spec keeps it.
+     - `Archive later, before merge` — remind the engineer that the merge must wait for `/srsp-archive`, and stop.
+   - Append to Decision Log:
+     - `<timestamp> [applied] archive timing: <now | later, before merge>`
 
 ## Rules
 
@@ -193,3 +200,4 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
 - All outcomes are recorded in `spec.md` metadata and Decision Log.
 - On re-entry, always detect the current sub-stage and offer to resume from there.
 - Stage transitions and Decision Log format must follow `docs/state-machine.md`.
+- Archive the spec on the feature branch before it is merged, never afterwards on the development branch.

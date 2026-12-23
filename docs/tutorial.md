@@ -101,10 +101,16 @@ Run:
 /srsp-archive
 ```
 
+Run it on the feature branch after the PR is opened, and **before the PR is merged**. `/srsp-apply` offers this as its last step.
+
 Options:
 - **Done** — mark complete.
 - **Archive** — move to `.claude/specs/archive/`.
 - **Cancel** — abandon.
+
+SRSP then gives you a commit message for the spec change. Commit and push it to the same branch; the open PR updates to include it. Then merge the PR.
+
+If you run `/srsp-archive` on `development`, `main`, or `master`, SRSP warns you and offers to switch to the feature branch, or to create a `chore/archive-<spec-name>` branch if the PR was already merged.
 
 To reopen a finalized spec later, use `/srsp-reopen` and provide a reason and optional ticket URL.
 

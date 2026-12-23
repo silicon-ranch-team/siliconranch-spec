@@ -245,7 +245,8 @@ The framework is designed to be used sequentially. Each command produces or refi
 
 5. **`/srsp-archive`** — Finalize the spec.
    - Options: **Done / Archive / Cancel**.
-   - Updates `spec.md` metadata and Decision Log.
+   - Runs on the feature branch after the PR is opened and before it is merged; warns on `development`, `main`, or `master`.
+   - Updates `spec.md` metadata and Decision Log, then provides a commit message for the spec change. You commit and push it, or choose `Commit for me`.
    - To permanently delete, use `/srsp-delete`.
    - To reopen a finalized spec later, use `/srsp-reopen`.
 
