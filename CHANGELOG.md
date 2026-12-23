@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The `Validate PR` workflow runs `srsp pre-merge` on pull requests into `development`.
 
 ### Changed
-- `/srsp-apply` ends by offering to archive the spec on the feature branch, after the PR is opened and before it is merged.
+- `/srsp-apply` always archives the spec before the merge, with no option to skip it: as the last commit of a regular PR once it is open, or once at the end of a partial PR series (the last partial PR, or a last commit on the parent branch).
 - `/srsp-archive` warns on `development`, `main`, or `master`, offers to switch to the feature branch or create a cleanup branch, and provides a commit message for the spec change. The engineer commits and pushes by default.
 - `/srsp-pr` reminds the engineer to archive the spec before merging.
 

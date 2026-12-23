@@ -74,8 +74,8 @@ Finalize the active spec: mark it done, archive it, or cancel it.
    - Ask:
      - `I'll commit and push` (default) — the engineer commits and pushes the spec files only. Wait until they confirm.
      - `Commit for me` — stage only the spec files, commit with the message, and push the current branch.
-     - `Skip` — leave the change uncommitted and warn that the PR check fails until it is pushed.
-   - Append to Decision Log: `<timestamp> [<stage>] finalize commit: <committed by engineer | committed by SRSP | skipped>`
+   - There is no skip option: the archive must be on the PR branch before the merge.
+   - Append to Decision Log: `<timestamp> [<stage>] finalize commit: <committed by engineer | committed by SRSP>`
 
 9. **Confirm to the user.**
    - Show the final state.
@@ -86,6 +86,7 @@ Finalize the active spec: mark it done, archive it, or cancel it.
 - Archive and cancel require explicit confirmation.
 - Finalize on the feature branch before merge; never commit the change directly to the development or production branch.
 - Commit or push only after the engineer chooses `Commit for me`.
+- Archiving a finalized spec is never skipped. For a regular PR it is the last commit once the PR is open; for partial PRs it happens once, at the last partial PR or on the parent branch after all partial PRs are merged.
 - Deletion is handled by `/srsp-delete` and requires typed-name confirmation.
 - Reopening is handled by `/srsp-reopen`; this skill does not reopen specs.
 - Stage transitions and Decision Log format must follow `docs/state-machine.md`.

@@ -101,7 +101,14 @@ Run:
 /srsp-archive
 ```
 
-Run it on the feature branch after the PR is opened, and **before the PR is merged**. `/srsp-apply` offers this as its last step.
+Archiving is **required** for every finished spec, and always happens **before the work is merged into `development`**:
+
+- **Regular PR:** once the PR is open, archive the spec as the last commit on the PR branch. The PR link is saved in the spec.
+- **Partial PRs** (several PRs into one parent branch such as `feat/...`): archive only once, in the last partial PR, or as a last commit on the parent branch after all partial PRs are merged.
+
+- **Hotfix PRs** into `main` are never partial; they archive in their last commit.
+
+`/srsp-apply` does this as its last step. Every partial PR link is kept in the spec's Decision Log.
 
 Options:
 - **Done** — mark complete.
