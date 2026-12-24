@@ -66,6 +66,6 @@ Ticket: none.
 
 ## Iteration 2 — Review / Release Tasks
 - [x] Engineer review and approval
-- [ ] Engineer commits approved changes
-- [ ] Engineer creates pull request
-- [ ] Mark this spec Done and archive it in the last commit of the PR
+- [x] Engineer commits approved changes
+- [x] Engineer creates pull request
+- [x] Mark this spec Done and archive it in the last commit of the PR

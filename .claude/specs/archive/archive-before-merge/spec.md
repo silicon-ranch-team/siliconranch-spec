@@ -2,20 +2,20 @@
 spec: archive-before-merge
 title: Archive Specs Before Merge
 author: Gabriel Jaramillo
-status: active
-stage: review-approved
+status: archived
+stage: archived
 explored: 2026-12-23T06:12:15Z
 proposed: 2026-12-23T06:31:03Z
-applied: ""
-archived: ""
+applied: 2026-12-24T02:13:49Z
+archived: 2026-12-24T02:18:16Z
 created-at: 2026-12-12T00:24:34Z
-stage-changed-at: 2026-12-24T01:41:44Z
+stage-changed-at: 2026-12-24T02:18:16Z
 created: 2026-12-11
-updated: 2026-12-24T01:41:44Z
+updated: 2026-12-24T02:18:16Z
 last-run: 2026-12-23T16:17:09Z
 test-result: passed (119/119)
-commit-hash: ""
-pr-url: ""
+commit-hash: c2c9d6c
+pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/26
 base-branch: development
 ticket-url: ""
 reopened-count: 1
@@ -72,3 +72,9 @@ Original text, unchanged:
 - 2026-12-23T16:17:09Z [verified] tests run: passed 119/119 (46 new). Manual checks in a throwaway repo: Verify-11 (remote-only PR branch fetched and tracked; uncommitted changes block the switch; merged PR gives a cleanup branch from development), Verify-12 (-final branch is last, final partial PR entry lands on the parent branch, pre-merge passes), Verify-13 (only Done and archive / Cancel offered, engineer chose Done and archive; archived without [done] fails). Engineer feedback: the PR-state question must name the spec, PR link, and branch; /srsp-archive updated
 - 2026-12-23T17:00:00Z [verified] engineer clarification: hotfix/<name> branches (created from production) are working branches where the spec is archived, like feat/<name>; docs only (srsp-archive Step 2, state-machine.md), no code change
 - 2026-12-24T01:41:44Z [review-approved] engineer review approved: ready to commit
+- 2026-12-24T02:09:57Z [committed] commit created: c2c9d6c (amended to drop unrelated spec drafts and session notes)
+- 2026-12-24T02:13:49Z [pr-created] PR opened: https://github.com/silicon-ranch-team/siliconranch-spec/pull/26
+- 2026-12-24T02:13:49Z [applied] apply complete: implemented, verified, reviewed, committed, PR created (regular PR into development)
+- 2026-12-24T02:13:49Z [applied] archive: regular PR, last commit
+- 2026-12-24T02:18:16Z [done] spec done: iteration 2 implemented, verified 119/119, PR #26 open into development
+- 2026-12-24T02:18:16Z [archived] spec archived: Done and archive as the last commit of PR #26 on feat/archive-rules-update
