@@ -36,7 +36,7 @@ At every stage, Claude presents the artifact and asks for explicit user approval
 | `/srsp-explore`  | Clarify the spec and draft an initial proposal |
 | `/srsp-propose`  | Finalize proposal, design, and tasks |
 | `/srsp-apply`    | Implement, verify, review, commit, and open PR |
-| `/srsp-archive`  | Mark done, archive, or cancel a spec |
+| `/srsp-archive`  | Mark a spec done and archive it, or cancel it |
 | `/srsp-reopen`   | Reopen a done, archived, or cancelled spec |
 | `/srsp-status`   | Show active spec and all specs |
 | `/srsp-switch`   | Switch the active spec to another existing spec |
@@ -244,8 +244,8 @@ The framework is designed to be used sequentially. Each command produces or refi
    - Updates `spec.md` stage after each sub-step.
 
 5. **`/srsp-archive`** — Finalize the spec.
-   - Options: **Done / Archive / Cancel**.
-   - Runs on the feature branch after the PR is opened and before it is merged; warns on `development`, `main`, or `master`.
+   - Options: **Done and archive / Cancel**. A spec is finished only once it is archived, and it is archived only after it is Done. Cancelled specs stay in place.
+   - Runs on the PR branch after the PR is opened and before it is merged. On `development`, `main`, or a release branch it never commits: with an open PR it switches to the PR branch; with a merged PR it offers a cleanup branch.
    - Updates `spec.md` metadata and Decision Log, then provides a commit message for the spec change. You commit and push it, or choose `Commit for me`.
    - To permanently delete, use `/srsp-delete`.
    - To reopen a finalized spec later, use `/srsp-reopen`.
@@ -362,7 +362,7 @@ Open this project in Claude Code and run:
 /srsp-explore  # Clarify the spec
 /srsp-propose  # Finalize proposal/design/tasks
 /srsp-apply    # Implement, verify, review, commit, PR
-/srsp-archive  # Mark done/archive/cancel
+/srsp-archive  # Done and archive, or cancel
 ```
 
 ## Customization

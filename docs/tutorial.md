@@ -101,23 +101,20 @@ Run:
 /srsp-archive
 ```
 
-Archiving is **required** for every finished spec, and always happens **before the work is merged into `development`**:
+Finishing is **required** for every spec, and always happens **before the work is merged**. Finishing means **Done, then Archived**, in one step and one commit; a spec left at Done is not finished.
 
-- **Regular PR:** once the PR is open, archive the spec as the last commit on the PR branch. The PR link is saved in the spec.
-- **Partial PRs** (several PRs into one parent branch such as `feat/...`): archive only once, in the last partial PR, or as a last commit on the parent branch after all partial PRs are merged.
+- **Regular PR** (into `development`, `main`, or `release/vX.Y.Z`): once the PR is open, finish the spec as the last commit on the PR branch. The PR link is saved in the spec.
+- **Partial PRs** (several PRs into one parent branch such as `feat/...`, `hotfix/<name>`, or `release/<name>`): finish the spec only once, in the last partial PR, or as a last commit on the parent branch after all partial PRs are merged. Name the last partial PR's branch with a `-final` ending (for example `feat/checkout-api-final`) and SRSP knows it is the last one.
 
-- **Hotfix PRs** into `main` are never partial; they archive in their last commit.
-
-`/srsp-apply` does this as its last step. Every partial PR link is kept in the spec's Decision Log.
+`/srsp-apply` does this as its last step and uses `srsp pr-type` to tell regular and partial PRs apart. Every partial PR link is kept in the spec's Decision Log.
 
 Options:
-- **Done** — mark complete.
-- **Archive** — move to `.claude/specs/archive/`.
-- **Cancel** — abandon.
+- **Done and archive** — mark the spec Done, then move it to `.claude/specs/archive/`.
+- **Cancel** — abandon it. A cancelled spec stays in `.claude/specs/` and stays cancelled.
 
 SRSP then gives you a commit message for the spec change. Commit and push it to the same branch; the open PR updates to include it. Then merge the PR.
 
-If you run `/srsp-archive` on `development`, `main`, or `master`, SRSP warns you and offers to switch to the feature branch, or to create a `chore/archive-<spec-name>` branch if the PR was already merged.
+If you run `/srsp-archive` on `development`, `main`, or a release branch, SRSP never commits there. If the PR is still open, it switches straight to the PR branch; if the PR was already merged, it offers a `chore/archive-<spec-name>` branch.
 
 To reopen a finalized spec later, use `/srsp-reopen` and provide a reason and optional ticket URL.
 

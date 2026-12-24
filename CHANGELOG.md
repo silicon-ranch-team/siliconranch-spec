@@ -7,14 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Planned as 0.2.4.
+
+### What changes for you
+- Finishing a spec is now always **Done, then Archived**, in one step and one commit. `/srsp-archive` offers `Done and archive` or `Cancel`; the separate `Done` and `Archive` choices are gone.
+- A spec left at Done, a spec archived without being Done first, or a cancelled spec moved to `archive/` now fails `srsp pre-merge`. Specs your branch does not touch are not checked, so existing projects keep working.
+- Cancelled specs stay in `.claude/specs/` and stay cancelled.
+- If you run `/srsp-archive` on `development`, `main`, or a release branch while the PR is still open, SRSP switches straight to the PR branch instead of asking.
+- Partial PRs into a parent branch are detected automatically. Name the last one's branch with a `-final` ending, or tell SRSP it is the last.
+
 ### Added
-- `srsp pre-merge` fails when a spec changed on the current branch is still in progress, so specs are archived before their feature branch is merged.
-- The `Validate PR` workflow runs `srsp pre-merge` on pull requests into `development`.
+- `srsp pre-merge` fails when a spec changed on the current branch is still in progress, so specs are archived before their feature branch is merged. It also fails on specs that are Done but not archived, archived without a `[done]` entry first, or cancelled and moved to `archive/`.
+- `srsp pr-type <target> [--source <branch>] [--dev <branch>]` says whether a PR is regular or partial, and whether a partial PR is the last one (`-final` or `_final` source branch). It reads the development branch from `pr-target` in `.srsp-config.md`.
+- The `Validate PR` workflow runs `srsp pre-merge` on pull requests into `development`, `main`, and release branches (`release/vX.Y.Z`).
+- `docs/state-machine.md` defines Finished, Done, and Cancelled.
 
 ### Changed
-- `/srsp-apply` always archives the spec before the merge, with no option to skip it: as the last commit of a regular PR once it is open, or once at the end of a partial PR series (the last partial PR, or a last commit on the parent branch).
-- `/srsp-archive` warns on `development`, `main`, or `master`, offers to switch to the feature branch or create a cleanup branch, and provides a commit message for the spec change. The engineer commits and pushes by default.
-- `/srsp-pr` reminds the engineer to archive the spec before merging.
+- `/srsp-apply` always marks the spec Done and Archived before the merge, with no option to skip it: as the last commit of a regular PR once it is open, or once at the end of a partial PR series (the last partial PR, or a last commit on the parent branch). It logs every partial PR link and a `final partial PR` entry.
+- A regular PR targets the development, production, or a release branch; any other target is a partial PR into a parent branch, including `hotfix/<name>` and `release/<name>`.
+- `/srsp-archive` never commits on `development`, `main`, or a release branch. With an open PR it switches to the PR branch (fetching it if needed); with a merged PR it offers a `chore/archive-<spec-name>` cleanup branch. It provides a commit message for the spec change; the engineer commits and pushes by default.
+- `/srsp-pr` uses `srsp pr-type` to remind the engineer when to finish the spec.
+- State machine: `done -> archived` replaces `applied -> archived`, and `pr-created -> implementing` is allowed after a partial PR with more parts to come.
 
 ### Fixed
 - `srsp doctor` now says "No active spec" when `active-spec.txt` is empty, for example after archiving.

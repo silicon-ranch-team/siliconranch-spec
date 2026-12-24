@@ -6,10 +6,10 @@ This document is the single source of truth for the Silicon Ranch Spec Driven De
 
 - **`status`** — lifecycle classification of the spec:
   - `active` — currently being worked on.
-  - `done` — completed and accepted.
-  - `archived` — moved to `.claude/specs/archive/`.
-  - `cancelled` — abandoned.
-- **`stage`** — current point in the workflow state machine. A spec can be `cancelled` while at any stage, and `done`/`archived` are terminal stages.
+  - `done` — completed and accepted, on the way to `archived`. Done alone is not finished.
+  - `archived` — finished: marked Done, then moved to `.claude/specs/archive/`.
+  - `cancelled` — abandoned. It stays cancelled and stays in `.claude/specs/`.
+- **`stage`** — current point in the workflow state machine. A spec can be `cancelled` while at any stage. `archived` and `cancelled` are terminal stages; `done` is passed through on the way to `archived`.
 
 ## Stages
 
@@ -25,8 +25,8 @@ This document is the single source of truth for the Silicon Ranch Spec Driven De
 | `committed` | Changes committed; ready to create PR. |
 | `pr-created` | PR created; ready to finalize. |
 | `applied` | Implementation, verification, review, commit, and PR are complete (PR may have been skipped). |
-| `done` | Spec marked done without archiving. |
-| `archived` | Spec moved to archive. |
+| `done` | Spec completed; archived in the same step. |
+| `archived` | Spec finished and moved to archive (always after `done`). |
 | `cancelled` | Spec abandoned at any point. |
 | `reopened` | Spec was finalized and is now active again for a new iteration. Created by `/srsp-reopen`. |
 
@@ -61,7 +61,7 @@ pr-created -> applied
 pr-created -> implementing (partial PR, more parts to come)
 pr-created -> cancelled
 applied -> done
-applied -> archived
+done -> archived
 applied -> cancelled
 
 # Final stages can be reopened (via /srsp-reopen)
@@ -112,25 +112,36 @@ When `/srsp-resume` or a skill boundary check needs to recommend the next comman
 1. `/srsp-explore` must keep `stage: exploring` while running. It must not set `proposal-draft` or `proposal-approved`.
 2. `/srsp-propose` must set `stage: proposal-draft` as soon as it begins generating or refining artifacts. It is the formal approval gate.
 3. `/srsp-apply` advances through sub-stages: `implementing`, `verified`, `review-approved`, `committed`, `pr-created`, `applied`.
-4. `/srsp-archive` moves a spec to `done`, `archived`, or `cancelled`.
+4. `/srsp-archive` either marks a spec `done` and then `archived` in one step, or `cancelled`.
 5. `/srsp-reopen` moves a spec from `done`, `archived`, or `cancelled` to `reopened`, then to `submitted` or `exploring`.
 6. `/srsp-delete` permanently removes a spec; it does not change `stage`.
 
+## Finished, Done, and Cancelled
+
+These rules apply to every spec, including workspace specs and their project specs:
+
+- **Finished** (completed) means archived. A spec is always marked Done first, then Archived, in one step and one commit.
+- **Done** alone is never finished. A spec that is Done but not archived fails `srsp pre-merge`.
+- **Cancelled** stays cancelled. It is closed, never counted as finished, and never moved to `archive/`.
+- In a workspace, the workspace spec cannot be Done or Archived while any of its project specs is not archived.
+
 ## Finalize Before Merge
 
-A finalized spec is **always** archived (`done`, `archived`, or `cancelled`) before its work is merged into the development branch. There is no option to skip it.
+A finished spec is **always** marked Done and Archived before its work is merged into the development, production, or a release branch. There is no option to skip it.
 
-- **Regular PR.** Once the feature is complete and the PR is open, the archive is the last commit on the PR branch. The PR link is saved in the archived spec.
-- **Partial PRs.** When the work is split into several PRs from sub-branches into one parent branch (`feat/`, `fix/`, `chore/`, `ci/`, `release/`), the spec is archived only once: in the last partial PR, or after all partial PRs are merged, as a last commit on the parent branch. Earlier partial PRs never archive it.
+- **Regular PR** — targets the development branch (`development`, `develop`, or `pr-target`), the production branch (`main`, `master`, `production`), or a release branch (`release/vX.Y.Z`). Once the work is complete and the PR is open, Done and Archive are the last commit on the PR branch. The PR link is saved in the archived spec.
+- **Partial PR** — targets any other branch, which is a parent branch: for example `feat/…`, `hotfix/<name>` off production, or `release/<name>` off a release. Partial PRs never target the development, production, or a release branch directly. The spec is finished only once: in the last partial PR, or after all partial PRs are merged, as a last commit on the parent branch. Earlier partial PRs never archive it.
+- **Last partial PR** — the one the engineer names, or one whose source branch ends with `-final` or `_final`. SRSP logs `final partial PR: <n> <url>` and commits it on the parent branch with the archive.
+- Every partial PR link is kept in the Decision Log as `[pr-created] partial PR <n> opened: <url>`; `pr-url` holds the latest one. After a partial PR with more parts to come, the spec moves from `pr-created` back to `implementing`.
 
-- **Hotfix PRs** into the production branch are never partial. They archive in their last commit, like a regular PR.
-- Every partial PR link is kept in the Decision Log; `pr-url` holds the latest one. After a partial PR with more parts to come, the spec moves from `pr-created` back to `implementing`.
+How the tools apply it:
 
-- `/srsp-apply` archives as its last step and asks, for a PR into any branch other than the development or production branch, whether it is a partial PR and whether it is the last one.
-- `/srsp-archive` refuses to commit on the development or production branch.
-- `srsp pre-merge` fails when a spec changed on the branch is still active at `implementing` or a later stage. Draft specs (`submitted` to `proposal-approved`) can be merged for review.
+- `srsp pr-type <target> --source <branch>` prints `regular`, or `partial` with `last: yes` or `last: ask`. `/srsp-apply` and `/srsp-pr` use it.
+- `/srsp-archive` never commits on the development, production, or a release branch. If the PR is open, it switches straight to the PR branch (fetching it first if needed); if the PR is merged, it offers a `chore/archive-<spec-name>` cleanup branch.
+- A hotfix branch (`hotfix/<name>`, created from the production branch) is a working branch, not a protected one. `/srsp-archive` archives there, as the last commit of the hotfix PR into the production branch.
+- `srsp pre-merge` fails when a spec changed on the branch is still active at `implementing` or a later stage, is Done but not archived, was archived without a `[done]` entry first, or is a cancelled spec moved to `archive/`. Draft specs (`submitted` to `proposal-approved`) can be merged for review.
 
-The stages and transitions above do not change; only the timing does.
+The stages do not change. The transitions change in two places: `done -> archived` replaces `applied -> archived`, and `pr-created -> implementing` is allowed after a partial PR with more parts to come.
 
 ## Decision Log Format
 
@@ -159,7 +170,7 @@ The following transitions require explicit engineer approval and are never autom
 
 - `review-approved` -> `committed`
 - `committed` -> `pr-created`
-- `applied` -> `done` / `archived`
+- `applied` -> `done` -> `archived`
 - Any stage -> `cancelled`
 - Any final stage -> `active` (reopen)
 - Permanent deletion (`/srsp-delete`)

@@ -5,6 +5,7 @@ on:
     branches:
       - development
       - main
+      - 'release/**'
 
 jobs:
   validate:
@@ -31,7 +32,9 @@ jobs:
         run: node .github/scripts/validate-specs.js
 
       - name: Check specs are archived before merge
-        if: ${{ github.base_ref == 'development' }}
+        # Regular PRs only: into development, main, or a release branch (release/vX.Y.Z).
+        # Partial PRs into a parent branch are not checked here.
+        if: ${{ github.base_ref == 'development' || github.base_ref == 'main' || (startsWith(github.base_ref, 'release/v') && contains(github.base_ref, '.')) }}
         run: node bin/srsp.js pre-merge --base ${{ github.base_ref }} --ignore example-todo-api
 
       - name: Detect changed files

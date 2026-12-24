@@ -19,7 +19,7 @@ Commands available:
 | `/srsp-explore` | Clarify the spec |
 | `/srsp-propose` | Finalize proposal, design, and tasks |
 | `/srsp-apply` | Implement, verify, review, commit, and open PR |
-| `/srsp-archive` | Mark done, archive, or cancel |
+| `/srsp-archive` | Done and archive, or cancel |
 
 Engineers approve every transition. This level works for small teams and early projects.
 
