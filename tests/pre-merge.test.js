@@ -16,7 +16,7 @@ function srsp(cwd, ...args) {
   return { code: result.status, out: result.stdout + result.stderr };
 }
 
-function writeSpec(repo, name, { status = 'active', stage = 'submitted' } = {}, dir = name) {
+function writeSpec(repo, name, { status = 'active', stage = 'submitted', log = [] } = {}, dir = name) {
   const specDir = path.join(repo, '.claude', 'specs', dir);
   fs.mkdirSync(specDir, { recursive: true });
   fs.writeFileSync(path.join(specDir, 'spec.md'), [
@@ -33,6 +33,9 @@ function writeSpec(repo, name, { status = 'active', stage = 'submitted' } = {}, 
     '---',
     '',
     `# Spec: ${name}`,
+    '',
+    '## Decision Log',
+    ...log.map((entry) => `- 2026-12-23T00:00:00Z ${entry}`),
     '',
   ].join('\n'));
 }
@@ -85,10 +88,45 @@ describe('srsp pre-merge', () => {
     assert.strictEqual(r.code, 0, r.out);
   });
 
-  it('passes for done and cancelled specs', () => {
-    writeSpec(repo, 'a', { status: 'done', stage: 'done' });
+  it('passes for a cancelled spec left in place', () => {
     writeSpec(repo, 'b', { status: 'cancelled', stage: 'cancelled' });
     commitAll(repo, 'specs');
+    const r = srsp(repo, 'pre-merge');
+    assert.strictEqual(r.code, 0, r.out);
+  });
+
+  it('fails for a Done spec that was not archived', () => {
+    writeSpec(repo, 'a', { status: 'done', stage: 'done', log: ['[done] spec done: finished'] });
+    commitAll(repo, 'specs');
+    const r = srsp(repo, 'pre-merge');
+    assert.strictEqual(r.code, 1, r.out);
+    assert.match(r.out, /Spec "a" is Done but not archived/);
+  });
+
+  it('fails for a spec archived without being Done first', () => {
+    writeSpec(repo, 'login', { status: 'archived', stage: 'archived', log: ['[archived] spec archived: skipped done'] }, 'archive/login');
+    commitAll(repo, 'archive');
+    const r = srsp(repo, 'pre-merge');
+    assert.strictEqual(r.code, 1, r.out);
+    assert.match(r.out, /Spec "login" was archived without being Done first/);
+  });
+
+  it('fails for a cancelled spec moved to archive/', () => {
+    writeSpec(repo, 'old', { status: 'cancelled', stage: 'cancelled', log: ['[cancelled] spec cancelled: dropped'] }, 'archive/old');
+    commitAll(repo, 'archive');
+    const r = srsp(repo, 'pre-merge');
+    assert.strictEqual(r.code, 1, r.out);
+    assert.match(r.out, /Spec "old" is cancelled but was moved to archive/);
+  });
+
+  it('does not check archived specs the branch did not touch', () => {
+    git(repo, 'switch', '-q', 'development');
+    writeSpec(repo, 'legacy', { status: 'archived', stage: 'archived', log: ['[archived] spec archived: before the Done rule'] }, 'archive/legacy');
+    commitAll(repo, 'legacy archive');
+    git(repo, 'switch', '-q', 'feature/x');
+    git(repo, 'rebase', '-q', 'development');
+    fs.writeFileSync(path.join(repo, 'code.js'), '// change\n');
+    commitAll(repo, 'code');
     const r = srsp(repo, 'pre-merge');
     assert.strictEqual(r.code, 0, r.out);
   });
@@ -101,7 +139,11 @@ describe('srsp pre-merge', () => {
     const archiveDir = path.join(repo, '.claude', 'specs', 'archive');
     fs.mkdirSync(archiveDir, { recursive: true });
     git(repo, 'mv', '.claude/specs/login', '.claude/specs/archive/login');
-    writeSpec(repo, 'login', { status: 'archived', stage: 'archived' }, 'archive/login');
+    writeSpec(repo, 'login', {
+      status: 'archived',
+      stage: 'archived',
+      log: ['[pr-created] PR opened: https://example.com/pr/1', '[done] spec done: finished', '[archived] spec archived: moved'],
+    }, 'archive/login');
     commitAll(repo, 'archive');
 
     const r = srsp(repo, 'pre-merge');

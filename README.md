@@ -83,10 +83,10 @@ The framework is designed to be used sequentially. Each command produces or refi
    - Prepares a PR description and creates the PR **only after** engineer confirmation.
    - Records commit hash and PR URL in `spec.md`.
 
-5. **`/srsp-archive`** — Mark the spec done, archive it, or cancel it.
+5. **`/srsp-archive`** — Mark the spec done and archive it, or cancel it.
    - Shows the final spec state.
-   - Options: **Done / Archive / Cancel**.
-   - Runs on the feature branch before the PR is merged, so the merged code contains the finished spec. `srsp pre-merge` can enforce this in CI.
+   - Options: **Done and archive / Cancel**. A spec is finished only once it is archived.
+   - Runs on the PR branch before the PR is merged, so the merged code contains the finished spec. `srsp pre-merge` can enforce this in CI.
    - Updates `spec.md` metadata and Decision Log.
 
 6. **`/srsp-reopen`** — Reopen a done, archived, or cancelled spec.
@@ -150,7 +150,7 @@ Use these when you want finer control over a single artifact or step:
 /srsp-explore  # Clarify the spec
 /srsp-propose  # Finalize proposal/design/tasks
 /srsp-apply    # Implement, verify, review, commit, PR
-/srsp-archive  # Mark done/archive/cancel
+/srsp-archive  # Done and archive, or cancel
 /srsp-resume   # Resume from current stage at any time
 /srsp-switch   # Change active spec at any time
 ```
@@ -218,6 +218,7 @@ srsp switch <spec-name>   # Change the active spec
 srsp doctor               # Validate the active spec metadata and artifacts
 srsp report               # Health and traceability report for all specs
 srsp pre-merge            # Fail if a spec on this branch is not archived yet
+srsp pr-type <target>     # Say whether a PR into <target> is regular or partial
 srsp help                 # Show help
 ```
 

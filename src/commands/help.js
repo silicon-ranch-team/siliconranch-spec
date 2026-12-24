@@ -12,6 +12,8 @@ Commands:
   report     Generate a health and traceability report for all specs.
   pre-merge  Fail if a spec changed on this branch is still in progress
              (use --base <branch> and --ignore <spec>).
+  pr-type    Say whether a PR into <target> is regular or partial
+             (use --source <branch> and --dev <branch>).
   help       Show this help message.
 
 For the full workflow, use these commands inside Claude Code:

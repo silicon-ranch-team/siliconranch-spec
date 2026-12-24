@@ -8,6 +8,7 @@ const { switchSpec } = require('./commands/switch');
 const { doctor } = require('./commands/doctor');
 const { report } = require('./commands/report');
 const { preMerge } = require('./commands/pre-merge');
+const { prType } = require('./commands/pr-type');
 
 const COMMANDS = {
   help,
@@ -18,6 +19,7 @@ const COMMANDS = {
   doctor,
   report,
   'pre-merge': preMerge,
+  'pr-type': prType,
 };
 
 async function run(args) {
