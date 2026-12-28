@@ -169,4 +169,4 @@ function preMerge(args, { cwd }) {
   console.log(`Ready to merge into ${options.base}.`);
 }
 
-module.exports = { preMerge, IN_PROGRESS_STAGES, doneBeforeArchived };
+module.exports = { preMerge, IN_PROGRESS_STAGES, doneBeforeArchived, parseArgs, readFrontmatter };

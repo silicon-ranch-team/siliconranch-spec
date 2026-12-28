@@ -159,4 +159,4 @@ function report(args, { cwd }) {
   }
 }
 
-module.exports = { report };
+module.exports = { report, parseSimpleYaml, daysSince, countRequirements, countTraceEntries, collectSpecs };

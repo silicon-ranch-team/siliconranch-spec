@@ -72,4 +72,5 @@
 - [ ] The `Release Check` workflow is green on this PR.
 - [ ] The npm automation token `NPM_TOKEN` is configured in GitHub Actions secrets.
 - [ ] This PR targets `main` and was branched from `development`.
-- [ ] The `Create Release Tag` workflow will create and push `vX.Y.Z` automatically after this PR merges.
+- [ ] The `Release Tag` workflow will create and push `vX.Y.Z` automatically after this PR merges.
+- [ ] After this PR merges, merge the back-merge PR (`main` -> `development`) that the `Back-merge` workflow opens, with **Create a merge commit**, not rebase.

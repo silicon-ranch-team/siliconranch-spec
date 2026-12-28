@@ -69,7 +69,7 @@ Finalize the proposal, technical design, and task plan for the active spec.
    - `Refine proposal` — ask what is missing/wrong, append notes to `proposal.md`, regenerate, present again.
    - `Refine design` — ask what is missing/wrong, append notes to `design.md`, regenerate, present again.
    - `Refine tasks` — ask what to change, update `tasks.md`, present again.
-   - `Skip` — record reason, set stage to `proposal-skipped`, recommend `/srsp-apply`.
+   - `Skip` — record reason, set stage to `proposal-approved` (the Decision Log entry records that it was skipped), recommend `/srsp-apply`.
    - `Cancel` — set `status: cancelled`, record reason, stop.
 
 9. **Update `spec.md` metadata after every decision.**

@@ -1,0 +1,41 @@
+name: Back-merge
+
+# After a release PR (release/vX.Y.Z) merges into main, open a PR from main into
+# development. It never merges: an engineer merges it with "Create a merge commit".
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  back-merge:
+    name: back-merge
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      - name: Find the release version
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: echo "version=$(node .github/scripts/release-tag.js version)" >> "$GITHUB_OUTPUT"
+
+      - name: Open the back-merge PR
+        if: ${{ steps.release.outputs.version != '' }}
+        env:
+          # A PR opened with the default token does not start its checks, so use RELEASE_TOKEN.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          RELEASE_VERSION: ${{ steps.release.outputs.version }}
+        run: node .github/scripts/back-merge.js

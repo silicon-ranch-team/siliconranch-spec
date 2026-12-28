@@ -156,7 +156,7 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
      - `Skip commit` — record reason, proceed to PR step.
        - Append: `<timestamp> [committed] commit skipped: <reason>`
      - `Cancel` — stop.
-   - Use the commit convention the project follows. Append `Co-Authored-By: Claude <noreply@anthropic.com>` if that is the project convention.
+   - Use the commit convention the project follows. Never add a co-author line or any other line that credits Claude.
 
 12. **Open PR (`/srsp-pr` behavior, engineer-triggered).**
    - Reuse the development/production branch detection from Step 4, respecting `pr-target` from `.srsp-config.md` or `base-branch` from `spec.md` if set.

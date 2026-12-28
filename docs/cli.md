@@ -72,9 +72,53 @@ last: yes
 
 Displays command help.
 
+## Make CI checks required
+
+GitHub blocks a merge only for the checks you mark as required. Until you do, a red check warns you but does not stop the merge, so check CI yourself before you merge.
+
+Require these checks on `development` and `main`. The names are the job names GitHub shows in the list of checks:
+
+<!-- required-checks:start -->
+- `test (ubuntu-latest, Node 22)`
+- `test (ubuntu-latest, Node 24)`
+- `test (windows-latest, Node 22)`
+- `test (windows-latest, Node 24)`
+- `test (macos-latest, Node 22)`
+- `test (macos-latest, Node 24)`
+- `checks`
+- `package`
+- `watermark`
+- `naming`
+- `changelog`
+<!-- required-checks:end -->
+
+The first 8 come from the `Validate PR` workflow (`.github/workflows/validate.yml`). The last 3 come from the `PR Rules` workflow (`.github/workflows/pr-rules.yml`). `changelog` runs only on PRs into `development` and `main`; on other PRs GitHub shows it as skipped, and a skipped check does not block a merge.
+
+To turn this on:
+
+1. On GitHub, open the repository and go to **Settings** → **Branches**.
+2. Click **Add branch protection rule** (or **Add classic branch protection rule**). In **Branch name pattern**, type `development`.
+3. Tick **Require status checks to pass before merging**.
+4. In the search box under it, type each check name from the list above and select it. A check appears in the search only after it has run at least once on a PR.
+5. Click **Create**.
+6. Repeat steps 2–5 for `main`.
+
+Branch protection on a private repository may need a paid GitHub plan.
+
+### PR rules
+
+The `PR Rules` workflow runs on every PR:
+
+- `watermark` fails when the PR description or one of the PR's own commits has a `Co-Authored-By: Claude` line or a "Generated with Claude Code" line.
+- `naming` fails when the branch does not start with `feat/`, `feature/`, `fix/`, `chore/`, `ci/`, `docs/`, `refactor/`, `test/`, `release/`, or `hotfix/` (`main` and `dependabot/` branches are allowed), or when the PR title does not look like `type(scope): summary`.
+- `changelog` (PRs into `development` and `main` only) fails when the PR changes `src/`, `bin/`, or `.claude/skills/` but adds no line under `## [Unreleased]` in `CHANGELOG.md`. Add the `no-changelog` label to skip it when users see no change. Release PRs (`release/vX.Y.Z`) and the back-merge PR from `main` are not checked.
+
 ## Publishing
 
-1. Bump the version in `package.json`.
-2. Update `CHANGELOG.md`.
-3. Tag the release: `git tag vX.Y.Z`.
-4. Publish: `npm publish`.
+1. From `development`, create `release/vX.Y.Z`. Bump the version in `package.json` and move the `## [Unreleased]` lines of `CHANGELOG.md` into a `## [X.Y.Z] - <date>` section.
+2. Open a PR from `release/vX.Y.Z` into `main`. The `Release Check` workflow checks the branch name, version, and changelog.
+3. After it merges, the `Release Tag` workflow creates and checks the tag `vX.Y.Z`. Do not tag by hand unless that workflow failed; its message gives the commands.
+4. The tag starts `Release to npm`, which runs `npm publish --provenance` and creates a GitHub Release with that version's changelog section.
+5. The `Back-merge` workflow opens a PR from `main` into `development`. Merge it with **Create a merge commit**, not rebase.
+
+The workflows need two secrets: `NPM_TOKEN` (npm automation token) and `RELEASE_TOKEN` (a GitHub token that can push tags and open PRs).

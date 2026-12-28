@@ -103,4 +103,4 @@ function doctor(args, { cwd }) {
   }
 }
 
-module.exports = { doctor };
+module.exports = { doctor, readFrontmatter, ALLOWED_STAGES, ALLOWED_STATUSES };

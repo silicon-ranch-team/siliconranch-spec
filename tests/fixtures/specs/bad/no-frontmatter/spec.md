@@ -1,0 +1,1 @@
+# Spec with no frontmatter

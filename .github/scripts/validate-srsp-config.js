@@ -83,7 +83,11 @@ function main() {
     }
   }
 
-  if (errors > 0) process.exit(1);
+  return errors;
 }
 
-main();
+module.exports = { parseFrontmatter, validateConfig, ALLOWED_KEYS, main };
+
+if (require.main === module) {
+  if (main() > 0) process.exit(1);
+}
