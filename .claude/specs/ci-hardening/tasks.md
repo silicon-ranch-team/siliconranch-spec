@@ -20,13 +20,13 @@ Delivery: 5 partial PRs into the parent branch `feat/ci-hardening`, then one PR 
 - [x] Task-29: Add `.claude/sessions/` to `.gitignore` ← TODO-29
 
 ## Group 2 — `feat/ci-hardening-matrix` (partial PR 2)
-- [ ] Task-9: `test` job matrix 3 OS x Node 22, 24 ← TODO-9
-- [ ] Task-10: `engines >=22`, `src/node-version.js`, check in `bin/srsp.js` ← TODO-10
-- [ ] Task-11: `package` job and `main` -> `src/cli.js` ← TODO-11
-- [ ] Task-12: Skill check step ← TODO-12
-- [ ] Task-13: `concurrency` and `cache: npm` ← TODO-13
-- [ ] Task-14: `node-version-file` everywhere outside the matrix ← TODO-14
-- [ ] Task-15: `coverage` script and job summary step ← TODO-15
+- [x] Task-9: `test` job matrix 3 OS x Node 22, 24 ← TODO-9
+- [x] Task-10: `engines >=22`, `src/node-version.js`, check in `bin/srsp.js` ← TODO-10
+- [x] Task-11: `package` job and `main` -> `src/cli.js` ← TODO-11
+- [x] Task-12: Skill check step ← TODO-12
+- [x] Task-13: `concurrency` and `cache: npm` ← TODO-13
+- [x] Task-14: `node-version-file` everywhere outside the matrix ← TODO-14
+- [x] Task-15: `coverage` script and job summary step ← TODO-15
 
 ## Group 3 — `feat/ci-hardening-rules` (partial PR 3)
 - [ ] Task-16: `check-watermark.js` and `pr-rules.yml` step (the `Co-Authored-By` line in `/srsp-apply` Step 11 was already removed in group 1, because the skill test needs it) ← TODO-16
@@ -48,7 +48,7 @@ Delivery: 5 partial PRs into the parent branch `feat/ci-hardening`, then one PR 
 - [ ] Task-28: Docs and CHANGELOG "What changes for you" ← TODO-28
 
 ## Verification Tasks
-- [ ] Verify-1: Workflow test: `validate.yml` triggers on PRs into any branch, archive step `if` covers only development, main, `release/vX.Y.Z`; CI evidence on partial PR 1 (into `feat/ci-hardening`: tests run, archive skipped) (FR1)
+- [x] Verify-1: Workflow test: `validate.yml` triggers on PRs into any branch, archive step `if` covers only development, main, `release/vX.Y.Z`; CI evidence on partial PR 1 (into `feat/ci-hardening`: tests run, archive skipped) (FR1)
 - [ ] Verify-2: Unit test `isSupported` (21.9 false, 22.0 true, 24.x true, 26.x true); CLI test: stop message below 22; workflow test: matrix has 3 OS x 22, 24; CI shows 6 test jobs (FR2)
 - [ ] Verify-3: `package` job passes in CI, including `require('silicon-ranch-spec')` (FR3)
 - [ ] Verify-4: Unit tests for `findWatermarks` (PR body hit, commit hit, case-insensitive, clean text); skill test finds no `Co-Authored-By`; a test PR with the line fails (FR4)
@@ -61,7 +61,7 @@ Delivery: 5 partial PRs into the parent branch `feat/ci-hardening`, then one PR 
 - [ ] Verify-11: Test reads `mkdocs.yml` `site_url` = `https://silicon-ranch-team.github.io/siliconranch-spec/`; manual check of site links after deploy (FR11)
 - [ ] Verify-12: Workflow test: PR workflows have `concurrency.cancel-in-progress: true` and `cache: npm`; CI evidence: second push cancels the first run (FR12)
 - [ ] Verify-13: Workflow test: `docs.yml` runs `mkdocs build --strict` (FR13)
-- [ ] Verify-14: Workflow test: no workflow hard-codes `node-version` outside the matrix (FR14)
+- [x] Verify-14: Workflow test: no workflow hard-codes `node-version` outside the matrix (FR14)
 - Verify-15: none, FR15 postponed to a later spec
 - [ ] Verify-16: Unit tests for `checkChangelog` (src change without line fails, with line passes, `no-changelog` label passes, docs-only change passes); workflow test: changelog job `if` runs only for `development` and `main` bases; CI evidence: partial PR 3 skips it (FR16)
 - [ ] Verify-17: Unit tests for `tagState` and `releaseVersionFromRef`; workflow test: `tag-create.yml` and `tag-enforce.yml` are gone and `release-tag.yml` runs both modes (FR17)

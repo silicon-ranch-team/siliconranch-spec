@@ -137,13 +137,13 @@ changelogSection(text: string, version: string): string | null
 - [x] TODO-29: Add `.claude/sessions/` to `.gitignore`. ← FR25
 
 ### Group 2 — matrix (`feat/ci-hardening-matrix`)
-- [ ] TODO-9: `test` job matrix: `ubuntu-latest`, `windows-latest`, `macos-latest` x Node 22, 24. ← FR2
-- [ ] TODO-10: `engines >=22`, `src/node-version.js`, and the check in `bin/srsp.js`. ← FR2
-- [ ] TODO-11: `package` job: `npm pack`, install in a temp folder, `srsp init`, `srsp doctor`, `require('silicon-ranch-spec')`; `main` -> `src/cli.js`. ← FR3
-- [ ] TODO-12: Skill check step runs `node --test tests/skills.test.js`. ← FR6
-- [ ] TODO-13: `concurrency` with `cancel-in-progress` and `cache: npm` on PR workflows. ← FR12
-- [ ] TODO-14: `node-version-file: package.json` in every non-matrix job; remove hard-coded `node-version: 18`. ← FR14
-- [ ] TODO-15: `coverage` script and a coverage step writing to `$GITHUB_STEP_SUMMARY`. ← FR23
+- [x] TODO-9: `test` job matrix: `ubuntu-latest`, `windows-latest`, `macos-latest` x Node 22, 24. ← FR2
+- [x] TODO-10: `engines >=22`, `src/node-version.js`, and the check in `bin/srsp.js`. ← FR2
+- [x] TODO-11: `package` job: `npm pack`, install in a temp folder, `srsp init`, `srsp doctor`, `require('silicon-ranch-spec')`; `main` -> `src/cli.js`. ← FR3
+- [x] TODO-12: Skill check step runs `node --test tests/skills.test.js`. ← FR6
+- [x] TODO-13: `concurrency` with `cancel-in-progress` and `cache: npm` on PR workflows. ← FR12
+- [x] TODO-14: `node-version-file: package.json` in every non-matrix job; remove hard-coded `node-version: 18`. ← FR14
+- [x] TODO-15: `coverage` script and a coverage step writing to `$GITHUB_STEP_SUMMARY`. ← FR23
 
 ### Group 3 — rules (`feat/ci-hardening-rules`)
 - [ ] TODO-16: `check-watermark.js` and its step in `pr-rules.yml`; remove the `Co-Authored-By` line from `/srsp-apply` Step 11. ← FR4
@@ -197,3 +197,5 @@ Coverage: `npm run coverage` prints line coverage; CI writes it to the job summa
 ## Refinement Notes
 - 2026-12-27: refinement 1. TODO-8 moved to group 1; TODO-29 (FR25) and TODO-30 (FR26) added; changelog job limited to `development` and `main` bases; TODO-24 and TODO-25 moved to group 4; TODO-21 and `links.yml` removed (FR15 postponed).
 - 2026-12-27: during group 1. The `Co-Authored-By` removal from `/srsp-apply` Step 11 (part of TODO-16) moved to group 1, because the skill structure test (FR22) fails while it is there. The same test found `/srsp-propose` setting an undocumented stage `proposal-skipped`; it now sets `proposal-approved` and the Decision Log records the skip, as its log format already said.
+- 2026-12-28: finding on partial PR 1 (#27): editing a PR's base does not start `validate.yml`, and re-running jobs reuses the old base. Group 2 decides: add `types: [opened, synchronize, reopened, edited]` with a job `if` that runs on `edited` only when `github.event.changes.base` is set, or document "close and reopen the PR".
+- 2026-12-28: group 2. Base-change gap solved by triggering `validate.yml` on `edited` too; each job runs on `edited` only when `github.event.changes.base` is set, and the concurrency group gives title and description edits their own group so they never cancel a real run. `bin/srsp.js` reads `SRSP_TEST_NODE_VERSION` so tests can pretend to be an older Node. The package job also runs `srsp start` before `srsp doctor`, because doctor needs an active spec.

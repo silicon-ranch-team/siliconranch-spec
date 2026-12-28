@@ -2,12 +2,13 @@
   "name": "silicon-ranch-spec",
   "version": "0.2.3",
   "description": "CLI for the Silicon Ranch Spec Driven Development framework.",
-  "main": "src/index.js",
+  "main": "src/cli.js",
   "bin": {
     "srsp": "bin/srsp.js"
   },
   "scripts": {
     "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage --test-coverage-exclude=tests/**",
     "lint": "echo 'No linter configured'"
   },
   "keywords": [
@@ -21,7 +22,7 @@
   "author": "",
   "license": "MIT",
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   },
   "files": [
     "bin/",

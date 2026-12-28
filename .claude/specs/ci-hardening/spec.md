@@ -9,13 +9,13 @@ proposed: 2026-12-27T23:49:09Z
 applied: ""
 archived: ""
 created-at: 2026-12-23T04:49:13Z
-stage-changed-at: 2026-12-27T23:59:48Z
+stage-changed-at: 2026-12-28T01:53:07Z
 created: 2026-12-23
-updated: 2026-12-27T23:59:48Z
-last-run: 2026-12-27T23:54:00Z
-test-result: passed (223/223)
-commit-hash: ""
-pr-url: ""
+updated: 2026-12-28T01:53:07Z
+last-run: 2026-12-28T01:31:08Z
+test-result: passed (255/255)
+commit-hash: c53b740
+pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/28
 base-branch: development
 ticket-url: ""
 ---
@@ -95,3 +95,13 @@ Every PR, on every supported OS and Node version, runs tests that cover the CLI,
 - 2026-12-27T23:54:00Z [implementing] task complete: Task-1 to Task-8 and Task-29 (test helper, exported helpers, CLI tests for every command, unit tests, checker scripts importable with sample files, skill structure tests, srsp start config fix, tests on every PR, .claude/sessions/ ignored). Also removed the Co-Authored-By line from /srsp-apply Step 11 (needed by the skill test) and fixed /srsp-propose using the undocumented stage proposal-skipped (found by the skill test)
 - 2026-12-27T23:54:00Z [verified] tests run: passed 223/223 (104 new); validate-specs, validate-srsp-config (no warnings), srsp doctor OK. Verify-18, 19, 20, 22, 24, 26 done; Verify-1 CI evidence comes from partial PR 1
 - 2026-12-27T23:59:48Z [review-approved] engineer review approved: group 1 (partial PR 1), ready to commit
+- 2026-12-28T00:10:53Z [committed] commit created: c53b740 (group 1, partial PR 1)
+- 2026-12-28T00:12:19Z [pr-created] partial PR 1 opened: https://github.com/silicon-ranch-team/siliconranch-spec/pull/27
+- 2026-12-28T00:12:19Z [implementing] partial PR 1 kept open, more to come: archive at the last partial PR
+- 2026-12-28T00:50:30Z [implementing] finding on partial PR 1: changing a PR's base branch does not start validate.yml (pull_request default types are opened, synchronize, reopened), and re-running jobs reuses the old base. Workaround: close and reopen the PR. To handle in group 2 (trigger on base change, or document it)
+- 2026-12-28T00:54:46Z [implementing] partial PR 1 replaced: #27 (opened against development, then retargeted) closed; same commit c53b740 now in https://github.com/silicon-ranch-team/siliconranch-spec/pull/28 into feat/ci-hardening. Still partial PR 1
+- 2026-12-28T00:55:57Z [implementing] Verify-1 CI evidence: Validate PR passed on partial PR 1 (#28 into feat/ci-hardening), tests ran, archive check skipped
+- 2026-12-28T01:28:58Z [implementing] partial PR 1 (#28) merged into feat/ci-hardening as b0b6ac8; group 2 started on feat/ci-hardening-matrix
+- 2026-12-28T01:31:08Z [implementing] task complete: Task-9 to Task-15 (3 OS x Node 22/24 test matrix, engines >=22 with src/node-version.js and the check in bin/srsp.js, package install job and main -> src/cli.js, skill check step, concurrency and npm cache, node-version-file outside the matrix, coverage script and run summary). Base-change gap: validate.yml also runs on edited, only when the base changed
+- 2026-12-28T01:31:08Z [verified] tests run: passed 255/255 (32 new); npm run coverage passes (90% lines); package packed, installed in an empty project, srsp init/start/doctor and require() work. Verify-14 done; Verify-2, 3, 6, 12, 23 CI evidence comes from partial PR 2
+- 2026-12-28T01:53:07Z [review-approved] engineer review approved: group 2 (partial PR 2), ready to commit
