@@ -2,11 +2,49 @@ name: Validate PR
 
 on:
   # Every PR, whatever its target branch, including partial PRs into a parent branch.
+  # "edited" is here so changing a PR's base branch runs the checks again; the jobs
+  # skip other edits, such as a new title or description.
   pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+# A new push (or a base change) cancels the older run of the same PR. A title or
+# description edit gets its own group, so it never cancels a real run.
+concurrency:
+  group: validate-${{ github.event.pull_request.number }}-${{ (github.event.action == 'edited' && !github.event.changes.base) && github.run_id || 'run' }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  validate:
-    name: Validate PR
+  test:
+    name: test (${{ matrix.os }}, Node ${{ matrix.node }})
+    if: ${{ github.event.action != 'edited' || github.event.changes.base }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: [22, 24]
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+  checks:
+    name: checks
+    if: ${{ github.event.action != 'edited' || github.event.changes.base }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout PR
@@ -17,13 +55,11 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version-file: package.json
+          cache: npm
 
       - name: Install dependencies
-        run: npm ci || npm install
-
-      - name: Run tests
-        run: npm test
+        run: npm ci
 
       - name: Validate spec frontmatter
         run: node .github/scripts/validate-specs.js
@@ -33,6 +69,9 @@ jobs:
         # Partial PRs into a parent branch are not checked here.
         if: ${{ github.base_ref == 'development' || github.base_ref == 'main' || (startsWith(github.base_ref, 'release/v') && contains(github.base_ref, '.')) }}
         run: node bin/srsp.js pre-merge --base ${{ github.base_ref }} --ignore example-todo-api
+
+      - name: Check skill structure
+        run: node --test tests/skills.test.js
 
       - name: Detect changed files
         id: changed-files
@@ -55,7 +94,46 @@ jobs:
           echo "example-todo-api" > .claude/specs/active-spec.txt
           node bin/srsp.js doctor
 
+      - name: Coverage report
+        # Informational: shows line coverage per file in the run summary. No minimum.
+        run: |
+          npm run coverage > coverage.txt 2>&1 || true
+          {
+            echo '## Test coverage'
+            echo
+            echo '```text'
+            awk '/start of coverage report/,/end of coverage report/' coverage.txt | sed 's/^ℹ //'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Validate docs build
         run: |
           pip install mkdocs mkdocs-material
           mkdocs build --strict
+
+  package:
+    name: package
+    if: ${{ github.event.action != 'edited' || github.event.changes.base }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+          cache: npm
+
+      - name: Install the packed package in an empty project
+        # Installs the package the way a user would, then runs it.
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/project"
+          cd "$RUNNER_TEMP/project"
+          npm init -y > /dev/null
+          npm install "$RUNNER_TEMP"/silicon-ranch-spec-*.tgz
+          npx srsp init
+          npx srsp start sample-spec
+          npx srsp doctor
+          node -e "const srsp = require('silicon-ranch-spec'); if (typeof srsp.run !== 'function') process.exit(1)"
