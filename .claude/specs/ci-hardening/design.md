@@ -152,10 +152,10 @@ changelogSection(text: string, version: string): string | null
 - [x] TODO-30: Required-checks guide in `docs/cli.md`, and a test that every listed job name exists in the workflows. ← FR26
 
 ### Group 4 — docs and maintenance (`feat/ci-hardening-docs-maintenance`)
-- [ ] TODO-19: `mkdocs.yml` `site_url` fix. ← FR11
-- [ ] TODO-20: `docs.yml` uses `mkdocs build --strict`. ← FR13
-- [ ] TODO-24: `report.yml` weekly, job summary only. ← FR9
-- [ ] TODO-25: `.github/dependabot.yml`. ← FR10
+- [x] TODO-19: `mkdocs.yml` `site_url` fix. ← FR11
+- [x] TODO-20: `docs.yml` uses `mkdocs build --strict`. ← FR13
+- [x] TODO-24: `report.yml` weekly, job summary only. ← FR9
+- [x] TODO-25: `.github/dependabot.yml`. ← FR10
 - TODO-21: removed, FR15 (external link check) postponed to a later spec.
 
 ### Group 5 — release (`feat/ci-hardening-release-final`)
@@ -206,3 +206,6 @@ Coverage: `npm run coverage` prints line coverage; CI writes it to the job summa
   - The changelog check skips release PRs (`release/vX.Y.Z`; `validate-release.js` checks their version entry) and the back-merge PR from `main`. Without this, every release PR into `main` would fail, because a release moves Unreleased into a version section.
   - The PR rules checkouts use the PR head commit, so `git log origin/<base>..HEAD` lists only the PR's commits, not GitHub's merge commit.
   - The required-checks guide lists the job names GitHub shows (`checks`, `test (ubuntu-latest, Node 22)`, `watermark`), not `workflow / job`. The test is in `tests/repo-files.test.js`, next to the FR25 test.
+- 2026-12-28: during group 4.
+  - Dependabot PRs target `development` and use `commit-message: { prefix: chore, include: scope }`, so their titles (`chore(deps): bump ...`, `chore(deps-dev): bump ...`) pass the naming check. A test checks both titles.
+  - `report.yml` runs `srsp report active` every Monday at 13:00 UTC and on demand. GitHub runs a scheduled or manual workflow only from the default branch (`main`), so the first manual run (Verify-9) and the site link check (Verify-11) happen after release 0.3.0.

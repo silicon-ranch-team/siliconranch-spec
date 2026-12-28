@@ -59,3 +59,35 @@ describe('required checks guide in docs/cli.md (FR26)', () => {
     for (const name of listed) assert.ok(actual.includes(name), `guide lists ${name}, which no workflow has`);
   });
 });
+
+describe('.github/dependabot.yml (FR10)', () => {
+  const yaml = require('js-yaml');
+  const { checkTitle } = require('../.github/scripts/check-pr-naming');
+  const config = yaml.load(fs.readFileSync(path.join(ROOT, '.github', 'dependabot.yml'), 'utf-8'));
+
+  it('updates GitHub Actions and npm, weekly, into development', () => {
+    assert.strictEqual(config.version, 2);
+    assert.deepStrictEqual(config.updates.map((u) => u['package-ecosystem']).sort(), ['github-actions', 'npm']);
+    for (const update of config.updates) {
+      assert.strictEqual(update.schedule.interval, 'weekly');
+      assert.strictEqual(update['target-branch'], 'development');
+    }
+  });
+
+  it('gives its PRs titles that pass the naming check (FR5)', () => {
+    for (const update of config.updates) {
+      assert.strictEqual(update['commit-message'].prefix, 'chore');
+      assert.strictEqual(update['commit-message'].include, 'scope');
+    }
+    for (const title of ['chore(deps): bump actions/checkout from 4 to 5', 'chore(deps-dev): bump js-yaml from 5.2.2 to 5.3.0']) {
+      assert.deepStrictEqual(checkTitle(title), [], title);
+    }
+  });
+});
+
+describe('mkdocs.yml (FR11)', () => {
+  it('points site_url at the real GitHub Pages address', () => {
+    const mkdocs = fs.readFileSync(path.join(ROOT, 'mkdocs.yml'), 'utf-8');
+    assert.match(mkdocs, /^site_url: https:\/\/silicon-ranch-team\.github\.io\/siliconranch-spec\/$/m);
+  });
+});

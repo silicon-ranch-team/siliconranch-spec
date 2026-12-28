@@ -157,3 +157,31 @@ describe('pr-rules.yml (FR4, FR5, FR16)', () => {
     assert.strictEqual(rules.jobs.naming.if, undefined);
   });
 });
+
+describe('docs.yml (FR13)', () => {
+  it('builds the docs in strict mode, so a broken link fails the deploy', () => {
+    const docs = load('docs.yml');
+    const build = docs.jobs.build.steps.find((s) => s.name === 'Build docs');
+    assert.match(build.run, /mkdocs build --strict/);
+  });
+});
+
+describe('report.yml (FR9)', () => {
+  const report = load('report.yml');
+  const run = report.jobs.report.steps.map((s) => s.run || '').join('\n');
+
+  it('runs weekly and on demand', () => {
+    assert.ok(Array.isArray(report.on.schedule) && report.on.schedule[0].cron, 'no schedule');
+    assert.ok('workflow_dispatch' in report.on, 'no workflow_dispatch');
+  });
+
+  it('writes srsp report to the run summary', () => {
+    assert.match(run, /node bin\/srsp\.js report active/);
+    assert.match(run, /GITHUB_STEP_SUMMARY/);
+  });
+
+  it('opens no issue and only reads the repo', () => {
+    assert.doesNotMatch(run, /gh issue|issues/);
+    assert.deepStrictEqual(report.permissions, { contents: 'read' });
+  });
+});
