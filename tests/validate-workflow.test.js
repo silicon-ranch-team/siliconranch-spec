@@ -110,3 +110,50 @@ describe('Node version source (FR14)', () => {
     });
   }
 });
+
+describe('pr-rules.yml (FR4, FR5, FR16)', () => {
+  const rules = load('pr-rules.yml');
+  const ruleStep = (job) => rules.jobs[job].steps.find((s) => String(s.run || '').startsWith('node .github/scripts/'));
+
+  it('runs on every PR, and again on title, description, and label changes', () => {
+    const trigger = rules.on.pull_request;
+    assert.strictEqual(trigger.branches, undefined, 'pull_request must not filter by branch');
+    assert.deepStrictEqual(trigger.types, ['opened', 'edited', 'synchronize', 'reopened', 'labeled', 'unlabeled']);
+  });
+
+  it('cancels the older run of the same PR (FR12)', () => {
+    assert.strictEqual(rules.concurrency['cancel-in-progress'], true);
+    assert.match(rules.concurrency.group, /github\.event\.pull_request\.number/);
+  });
+
+  it('has the watermark, naming, and changelog jobs, each running its script', () => {
+    assert.deepStrictEqual(Object.keys(rules.jobs), ['watermark', 'naming', 'changelog']);
+    assert.strictEqual(ruleStep('watermark').run, 'node .github/scripts/check-watermark.js');
+    assert.strictEqual(ruleStep('naming').run, 'node .github/scripts/check-pr-naming.js');
+    assert.strictEqual(ruleStep('changelog').run, 'node .github/scripts/check-changelog.js');
+  });
+
+  it('passes PR text through env, never into the script text', () => {
+    for (const job of Object.keys(rules.jobs)) {
+      const s = ruleStep(job);
+      assert.doesNotMatch(s.run, /\$\{\{/, `${job} puts an expression in run`);
+    }
+    assert.strictEqual(ruleStep('watermark').env.PR_BODY, '${{ github.event.pull_request.body }}');
+    assert.strictEqual(ruleStep('naming').env.PR_TITLE, '${{ github.event.pull_request.title }}');
+    assert.match(ruleStep('changelog').env.PR_LABELS, /github\.event\.pull_request\.labels\.\*\.name/);
+  });
+
+  it('checks the PR head with full history where commits or diffs are read', () => {
+    for (const job of ['watermark', 'changelog']) {
+      const checkout = rules.jobs[job].steps.find((s) => String(s.uses).startsWith('actions/checkout'));
+      assert.strictEqual(checkout.with['fetch-depth'], 0, job);
+      assert.strictEqual(checkout.with.ref, '${{ github.event.pull_request.head.sha }}', job);
+    }
+  });
+
+  it('runs the changelog job only for PRs into development and main (FR16)', () => {
+    assert.strictEqual(rules.jobs.changelog.if, "${{ github.base_ref == 'development' || github.base_ref == 'main' }}");
+    assert.strictEqual(rules.jobs.watermark.if, undefined);
+    assert.strictEqual(rules.jobs.naming.if, undefined);
+  });
+});

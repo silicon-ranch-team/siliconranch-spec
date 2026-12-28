@@ -72,6 +72,47 @@ last: yes
 
 Displays command help.
 
+## Make CI checks required
+
+GitHub blocks a merge only for the checks you mark as required. Until you do, a red check warns you but does not stop the merge, so check CI yourself before you merge.
+
+Require these checks on `development` and `main`. The names are the job names GitHub shows in the list of checks:
+
+<!-- required-checks:start -->
+- `test (ubuntu-latest, Node 22)`
+- `test (ubuntu-latest, Node 24)`
+- `test (windows-latest, Node 22)`
+- `test (windows-latest, Node 24)`
+- `test (macos-latest, Node 22)`
+- `test (macos-latest, Node 24)`
+- `checks`
+- `package`
+- `watermark`
+- `naming`
+- `changelog`
+<!-- required-checks:end -->
+
+The first 8 come from the `Validate PR` workflow (`.github/workflows/validate.yml`). The last 3 come from the `PR Rules` workflow (`.github/workflows/pr-rules.yml`). `changelog` runs only on PRs into `development` and `main`; on other PRs GitHub shows it as skipped, and a skipped check does not block a merge.
+
+To turn this on:
+
+1. On GitHub, open the repository and go to **Settings** → **Branches**.
+2. Click **Add branch protection rule** (or **Add classic branch protection rule**). In **Branch name pattern**, type `development`.
+3. Tick **Require status checks to pass before merging**.
+4. In the search box under it, type each check name from the list above and select it. A check appears in the search only after it has run at least once on a PR.
+5. Click **Create**.
+6. Repeat steps 2–5 for `main`.
+
+Branch protection on a private repository may need a paid GitHub plan.
+
+### PR rules
+
+The `PR Rules` workflow runs on every PR:
+
+- `watermark` fails when the PR description or one of the PR's own commits has a `Co-Authored-By: Claude` line or a "Generated with Claude Code" line.
+- `naming` fails when the branch does not start with `feat/`, `feature/`, `fix/`, `chore/`, `ci/`, `docs/`, `refactor/`, `test/`, `release/`, or `hotfix/` (`main` and `dependabot/` branches are allowed), or when the PR title does not look like `type(scope): summary`.
+- `changelog` (PRs into `development` and `main` only) fails when the PR changes `src/`, `bin/`, or `.claude/skills/` but adds no line under `## [Unreleased]` in `CHANGELOG.md`. Add the `no-changelog` label to skip it when users see no change. Release PRs (`release/vX.Y.Z`) and the back-merge PR from `main` are not checked.
+
 ## Publishing
 
 1. Bump the version in `package.json`.
