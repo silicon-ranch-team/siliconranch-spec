@@ -29,7 +29,7 @@ src/                     # CLI command implementations
 .claude/CLAUDE.md                 # Project overview and command reference
 .claude/AGENTS.md                 # This file
 docs/                             # Documentation site (MkDocs)
-.github/workflows/                # CI/CD: validate, release-check, release, tag-create, tag-enforce, docs
+.github/workflows/                # CI/CD: validate, pr-rules, release-check, release, release-tag, back-merge, docs, report
 .github/scripts/                  # Shared validation scripts
 ```
 
@@ -69,13 +69,14 @@ docs/                             # Documentation site (MkDocs)
 3. Open a PR to `development` and use **Rebase and merge**.
 4. After merge, prepare a release branch from `development`.
 5. Open the release PR to `main` and use **Create a merge commit**.
-6. The `Create Release Tag` workflow pushes the tag; `Release to npm` publishes it.
+6. The `Release Tag` workflow pushes the tag; `Release to npm` publishes it with provenance and creates the GitHub Release.
+7. The `Back-merge` workflow opens a PR from `main` into `development`; merge it with **Create a merge commit**.
 
 ## Things to Avoid
 
 - Do not add flat `.claude/skills/<name>.md` files; skills must be in per-skill directories.
 - Do not let `development` and `main` diverge without syncing.
-- Do not use merge commits on PRs to `development` (rebase merge instead).
+- Do not use merge commits on PRs to `development` (rebase merge instead). The one exception is the back-merge PR from `main`, which uses a merge commit.
 - Do not create release tags manually unless the automated workflow failed.
 
 ## Useful Commands

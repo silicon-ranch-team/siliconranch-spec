@@ -198,6 +198,8 @@ The framework ships as an npm package called `silicon-ranch-spec`.
 
 ### Install
 
+SRSP needs **Node 22 or newer**. On an older Node, `srsp` stops with a message that names the version you have.
+
 ```bash
 # Global install (recommended, especially on Windows)
 npm install -g silicon-ranch-spec
@@ -239,17 +241,21 @@ Releases follow [GitFlow](https://nvie.com/posts/a-successful-git-branching-mode
 4. Commit the version/changelog bump and push the release branch.
 5. Open a PR from `release/vX.Y.Z` to `main`.
    - The `Release Check` workflow validates the branch name, version, `CHANGELOG.md`, `package-lock.json`, and tests on every push/PR.
-6. After the PR is merged, the `Create Release Tag` workflow automatically creates and pushes the `vX.Y.Z` tag from the merge commit.
-7. GitHub Actions will publish `silicon-ranch-spec@X.Y.Z` to npm automatically.
+6. After the PR is merged, the `Release Tag` workflow creates and pushes the `vX.Y.Z` tag from the merge commit, then checks it.
+7. The `Release to npm` workflow publishes `silicon-ranch-spec@X.Y.Z` with npm provenance and creates a GitHub Release whose notes are the `## [X.Y.Z]` section of `CHANGELOG.md`.
+8. The `Back-merge` workflow opens a PR from `main` into `development`. Merge it with **Create a merge commit**, not rebase, so `development` keeps `main`'s history. Nothing is merged automatically.
 
-**Required secret:** Add an npm **automation token** named `NPM_TOKEN` in the repository's GitHub Actions secrets (`Settings → Secrets and variables → Actions`).
+**Required secrets** (`Settings → Secrets and variables → Actions`):
+
+- `NPM_TOKEN`: an npm **automation token**, used to publish.
+- `RELEASE_TOKEN`: a GitHub token that can push tags and open PRs. A tag or PR made with the default token does not start other workflows, so the release and the back-merge PR's checks would never run.
 
 ## Documentation
 
 Framework documentation is published to GitHub Pages via the `.github/workflows/docs.yml` workflow using [MkDocs Material](https://squidfunk.github.io/mkdocs-material/).
 
 - Docs workflow status: see the **Deploy docs to GitHub Pages** workflow in the Actions tab.
-- Published docs URL: `https://<org>.github.io/<repo>/` (configure after enabling GitHub Pages in the repository settings).
+- Published docs URL: https://silicon-ranch-team.github.io/siliconranch-spec/
 
 ## Engineer-Owned Actions
 

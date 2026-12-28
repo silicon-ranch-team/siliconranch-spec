@@ -9,13 +9,13 @@ proposed: 2026-12-27T23:49:09Z
 applied: ""
 archived: ""
 created-at: 2026-12-23T04:49:13Z
-stage-changed-at: 2026-12-28T05:27:09Z
+stage-changed-at: 2026-12-28T20:55:40Z
 created: 2026-12-23
-updated: 2026-12-28T05:27:09Z
-last-run: 2026-12-28T05:17:38Z
-test-result: passed (321/321)
-commit-hash: 419ffa0
-pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/30
+updated: 2026-12-28T20:55:40Z
+last-run: 2026-12-28T20:49:13Z
+test-result: passed (357/357)
+commit-hash: 4a3ba69
+pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/31
 base-branch: development
 ticket-url: ""
 ---
@@ -124,3 +124,15 @@ Every PR, on every supported OS and Node version, runs tests that cover the CLI,
 - 2026-12-28T05:17:38Z [verified] tests run: passed 321/321 (8 new). mkdocs is not installed locally; the checks job runs mkdocs build --strict on the PR. Verify-10 and 13 done; Verify-9 and 11 need main (manual report run, site links after deploy), so they are checked at release 0.3.0
 - 2026-12-28T05:26:44Z [verified] decision: keep MkDocs in this spec; moving the docs site to Docusaurus becomes a later spec (docs-docusaurus), after ci-hardening
 - 2026-12-28T05:27:09Z [review-approved] engineer review approved: group 4 (partial PR 4), ready to commit
+- 2026-12-28T18:39:04Z [committed] commit created: 4a3ba69
+- 2026-12-28T18:39:04Z [pr-created] partial PR 4 opened: https://github.com/silicon-ranch-team/siliconranch-spec/pull/31
+- 2026-12-28T18:39:04Z [implementing] partial PR 4 kept open, more to come: archive at the last partial PR
+- 2026-12-28T18:54:10Z [implementing] CI on partial PR 4 (run 52360050344): checks (mkdocs build --strict) passed; 5 of 6 test jobs, package, watermark, naming passed; changelog skipped. test (macos-latest, Node 24) cancelled after 15m with no runner (GitHub macOS arm64 capacity), the second time after PR #29
+- 2026-12-28T20:28:15Z [implementing] review requested changes: macOS test jobs keep waiting for a GitHub runner and block partial PRs (PR #29, PR #31). Change added to group 4 (partial PR 4): the test matrix runs macOS only on PRs into development, main, and release/vX.Y.Z; partial PRs test Linux and Windows. Guide in docs/cli.md updated
+- 2026-12-28T20:28:15Z [verified] tests run: passed 322/322 (1 new)
+- 2026-12-28T20:29:59Z [review-approved] engineer review approved: macOS only on PRs into development, main, and release/vX.Y.Z (option A), as a second commit on partial PR 4; re-runs of the macOS job kept failing to get a runner
+- 2026-12-28T20:39:05Z [implementing] decision: engineer declined the macOS change; validate.yml, its tests, and docs/cli.md reverted to commit 4a3ba69. The test matrix stays 3 OS x Node 22, 24 on every PR. Partial PR 4 (#31) stays open, more to come
+- 2026-12-28T20:45:37Z [implementing] partial PR 4 (#31) merged into feat/ci-hardening as e9aa5aa; group 5 (last partial PR) started on feat/ci-hardening-release-final
+- 2026-12-28T20:49:13Z [implementing] task complete: Task-22, 23, 26, 27, 28 (back-merge.yml and back-merge.js, PR template back-merge line; extract-changelog.js, npm publish --provenance, GitHub Release, package.json repository; release-tag.js and release-tag.yml, tag-create.yml and tag-enforce.yml removed; actionlint step; README, docs/cli.md, AGENTS.md, CHANGELOG Unreleased planned as 0.3.0)
+- 2026-12-28T20:49:13Z [verified] tests run: passed 357/357 (35 new); actionlint 1.7.12 passes locally (without shellcheck); spec validation passes. Verify-17 done; Verify-21 and 25 CI evidence comes from partial PR 5 and the final PR; Verify-7 and 8 are checked at release 0.3.0
+- 2026-12-28T20:55:40Z [review-approved] engineer review approved: group 5 (partial PR 5, last), ready to commit
