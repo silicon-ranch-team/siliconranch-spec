@@ -23,16 +23,27 @@ function ok(message) {
 
 function getExpectedVersion() {
   const pkg = readJson('package.json');
-  if (!pkg.version || !/^\d+\.\d+\.\d+$/.test(pkg.version)) {
+  if (!isSemver(pkg.version)) {
     fail(`package.json version "${pkg.version}" is not a valid SemVer version`);
   }
   return pkg.version;
 }
 
-function getBranchVersion() {
-  const ref = process.env.GITHUB_REF_NAME || '';
-  const match = ref.match(/^release\/v(\d+\.\d+\.\d+)$/);
+function isSemver(version) {
+  return typeof version === 'string' && /^\d+\.\d+\.\d+$/.test(version);
+}
+
+function branchVersion(ref) {
+  const match = (ref || '').match(/^release\/v(\d+\.\d+\.\d+)$/);
   return match ? match[1] : null;
+}
+
+function hasChangelogEntry(changelog, version) {
+  return changelog.includes(`## [${version}]`);
+}
+
+function getBranchVersion() {
+  return branchVersion(process.env.GITHUB_REF_NAME);
 }
 
 function validateBranchVersion(expectedVersion) {
@@ -50,7 +61,7 @@ function validateBranchVersion(expectedVersion) {
 
 function validateChangelog(version) {
   const changelog = readFile('CHANGELOG.md');
-  if (!changelog.includes(`## [${version}]`)) {
+  if (!hasChangelogEntry(changelog, version)) {
     fail(`CHANGELOG.md does not contain an entry for version ${version}`);
   }
   ok(`CHANGELOG.md contains entry for ${version}`);
@@ -112,4 +123,8 @@ function main() {
   console.log('\n✅ Release validation passed');
 }
 
-main();
+module.exports = { isSemver, branchVersion, hasChangelogEntry };
+
+if (require.main === module) {
+  main();
+}

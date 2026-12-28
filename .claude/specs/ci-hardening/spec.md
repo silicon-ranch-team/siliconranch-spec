@@ -1,0 +1,97 @@
+---
+spec: ci-hardening
+title: CI Hardening and Test Coverage
+author: Gabriel Jaramillo
+status: active
+stage: review-approved
+explored: 2026-12-24T05:39:22Z
+proposed: 2026-12-27T23:49:09Z
+applied: ""
+archived: ""
+created-at: 2026-12-23T04:49:13Z
+stage-changed-at: 2026-12-27T23:59:48Z
+created: 2026-12-23
+updated: 2026-12-27T23:59:48Z
+last-run: 2026-12-27T23:54:00Z
+test-result: passed (223/223)
+commit-hash: ""
+pr-url: ""
+base-branch: development
+ticket-url: ""
+---
+
+# Spec: CI Hardening and Test Coverage
+
+## Context
+SRSP has 6 GitHub workflows (`validate.yml`, `release-check.yml`, `release.yml`, `tag-create.yml`, `tag-enforce.yml`, `docs.yml`) and 68 tests. Only 15 tests check behavior (`srsp pre-merge` and one `srsp doctor` case); the other 53 only check that Markdown frontmatter parses. Gaps found on 2026-12-22:
+- `validate.yml` runs only on PRs into `development` and `main`, so partial PRs into a parent branch (`archive-before-merge` FR6) get no tests.
+- Tests run only on Linux with Node 18; the engineer works on Windows.
+- `package.json` `main` points to the missing `src/index.js`, so `require('silicon-ranch-spec')` crashes. `package.json` has no `repository` field.
+- `init`, `start`, `status`, `switch`, `report`, `help`, the `.github/scripts/` validators, the workflows, and the skills have no tests.
+- `/srsp-apply` Step 11 still tells Claude to add a `Co-Authored-By: Claude` line, against the no-watermark rule.
+- `mkdocs.yml` `site_url` points to `zerooneit.github.io/custom-spec-driven-development`, but the repository is `silicon-ranch-team/siliconranch-spec`.
+- `tag-create.yml` and `tag-enforce.yml` contain about 50 lines of shell each, mostly duplicated, inside the YAML.
+
+## Goal
+Every PR, on every supported OS and Node version, runs tests that cover the CLI, the validators, the workflows, and the skill files, and CI enforces the project's own rules (no Claude watermark, branch and PR naming, archive before merge).
+
+## Requirements (user-provided)
+
+### Workflows
+1. Run tests on every PR, whatever its target branch. The archive check (`srsp pre-merge`) stays limited to PRs into `development`.
+2. Test matrix: Windows, macOS, and Linux, with Node 18, 20, and 22.
+3. Package install test: build the npm package (`npm pack`), install it in an empty folder, and run `srsp init` and `srsp doctor`. Fix `package.json` `main` so the package loads.
+4. No-watermark check: fail a PR if any commit message or the PR description contains `Co-Authored-By: Claude` or `Generated with Claude Code`. Remove the `Co-Authored-By` instruction from `/srsp-apply` Step 11.
+5. Branch and PR title check: branch names start with a standard type (`feat/`, `fix/`, `chore/`, `ci/`, `docs/`, `refactor/`, `test/`, `release/`, `hotfix/`), and PR titles follow `type(scope): summary`.
+6. Skill check workflow (runs the skill structure tests from layer 5).
+7. Back-merge: after a release merges into `main`, open a PR from `main` into `development` automatically.
+8. GitHub Release and npm provenance: on a version tag, create a GitHub Release with that version's changelog entry, and publish with `npm publish --provenance`. Add the `repository` field to `package.json`.
+9. Weekly spec report: run `srsp report` on a schedule and post unfinished or stale specs to the job summary or an issue.
+10. Dependabot for GitHub Actions versions and npm dev dependencies.
+11. Fix `mkdocs.yml` `site_url` to match the real repository's GitHub Pages address.
+12. Faster CI: cancel older runs of the same PR when a new commit is pushed (`concurrency` with `cancel-in-progress`), and cache npm downloads (`actions/setup-node` `cache: npm`).
+13. `docs.yml` builds with `mkdocs build --strict`, the same as `validate.yml`, so the published site never has broken internal links.
+14. One Node version source: every workflow reads the version from `package.json` (`node-version-file`) or the test matrix, instead of `validate.yml` hard-coding Node 18.
+15. External link check for the docs and README (for example with lychee), on PRs that change Markdown and once a week.
+16. Changelog check: a PR that changes `src/`, `bin/`, or `.claude/skills/` must add a line under `Unreleased` in `CHANGELOG.md`, unless it has a `no-changelog` label.
+17. Merge `tag-create.yml` and `tag-enforce.yml` into one workflow that uses the shared script from test layer 4, so the tag logic lives in one place.
+
+### Test layers (all with `node:test`, no new runtime dependencies)
+1. CLI integration tests for every command (`init`, `start`, `status`, `switch`, `report`, `help`, `doctor`, `pre-merge`), using a shared temporary Git repo helper in `tests/helpers/`.
+2. Unit tests for small functions (frontmatter reader, option parsing, stage lists); commands export their functions.
+3. Validator tests: good and bad sample files in `tests/fixtures/` for `validate-specs.js`, `validate-release.js`, and `validate-srsp-config.js`.
+4. Workflow checks: actionlint in CI, and the shell logic in `tag-create.yml` and `tag-enforce.yml` moved into scripts under `.github/scripts/` with tests.
+5. Skill structure tests: every skill has a valid name and description; every `/srsp-*` command it mentions exists; every stage it names exists in `docs/state-machine.md`; no skill adds a `Co-Authored-By` line.
+6. Coverage report with `node --test --experimental-test-coverage` (Node 20 or newer).
+
+## Acceptance Criteria (user-provided, if any)
+- A PR into any branch runs the tests on all 9 OS and Node combinations.
+- A new push to a PR cancels its older CI run.
+- A PR that changes code or skills without a changelog line fails, unless labeled `no-changelog`.
+- The package install test passes, and `require('silicon-ranch-spec')` no longer crashes.
+- A commit or PR description with a Claude watermark fails CI.
+- Every CLI command and every validator script has tests.
+
+## Notes
+- Exploration (2026-12-24): facts changed by PR #26 (archive-before-merge iteration 2). The archive check now runs on PRs into `development`, `main`, and `release/**` (not only `development`), and the suite has 119 tests (not 68). Requirement 1 and the Context keep their original text; the proposal uses the current facts.
+- Exploration (2026-12-24): workflow 7 (back-merge) decided as "automatic PR, human merges". After a release merges into `main`, a workflow opens a PR from `main` into `development`; it never merges. An engineer reviews it and merges with a merge commit (not rebase), so `main`'s history is kept on `development`. Options discussed: manual, automatic PR with human merge, fully automatic.
+- Out of scope for now: tests of Claude's real behavior when following a skill (each run uses the model and costs money).
+- Starts after PR #25 (`archive-before-merge`) is merged. Order relative to `workspace-orchestrator` is the engineer's choice.
+- The no-watermark check is the CI version of the engineer's standing rule: commits and PRs never credit Claude.
+- Exploration (2026-12-24): Node support moves to Node 22 and newer. Node 18 and 20 are deprecated (both past end of life). `package.json` `engines` becomes `>=22`; the test matrix is Windows, macOS, and Linux with Node 22 and 24 (6 combinations), replacing workflow 2's 18/20/22. The CHANGELOG states the change under "What changes for you". Back-merge PR merge method confirmed: merge commit.
+- Exploration (2026-12-24): delivery as partial PRs into the parent branch `feat/ci-hardening`, in 5 groups (tests, matrix, rules, docs, release-final); the last branch is `feat/ci-hardening-release-final`. Added FR24: fix the `spec:` key `srsp start` writes into per-spec `.srsp-config.md`.
+
+## Decision Log
+- 2026-12-23T04:49:13Z [submitted] spec submitted: workflows 1 to 11 and test layers 1 to 6, from the CI review on 2026-12-22
+- 2026-12-23T04:49:49Z [submitted] spec updated: added workflows 12 to 17 (faster CI, strict docs deploy, one Node version source, external link check, changelog check, single tag workflow)
+- 2026-12-24T05:39:22Z [exploring] exploration: clarified workflow 7, back-merge is an automatic PR from main into development, merged by an engineer with a merge commit
+- 2026-12-24T05:42:07Z [exploring] exploration: clarified Node support, minimum Node 22, deprecate Node 18 and 20, test matrix Node 22 and 24 on 3 OSes
+- 2026-12-24T05:51:13Z [exploring] exploration: clarified delivery, 5 partial PRs into feat/ci-hardening; initial proposal.md drafted (FR1-FR24)
+- 2026-12-24T06:09:15Z [exploring] exploration: clarified open questions, Node 22 minimum with newer versions supported and a CLI stop below 22; weekly report in job summary only; link check with the lychee GitHub Action
+- 2026-12-24T06:11:33Z [proposal-draft] proposal refined: design.md (scripts in .github/scripts, 9 workflows, TODO-1 to 28, testing strategy) and tasks.md (Task-1 to 28 in 5 groups, Verify-1 to 25) generated; FR3 main set to src/cli.js
+- 2026-12-27T23:47:33Z [proposal-draft] proposal refined: FR1 moved to group 1; FR16 changelog check only on PRs into development and main; FR26 required-checks guide added (engineer enables branch protection later, when the GitHub plan allows); FR9 and FR10 moved to group 4 (docs-maintenance); FR25 .claude/sessions/ in .gitignore; FR15 link check postponed to a later spec
+- 2026-12-27T23:49:09Z [proposal-approved] proposal approved: ready for /srsp-apply
+- 2026-12-27T23:54:00Z [implementing] implementation started: group 1 (partial PR 1) on feat/ci-hardening-tests, branched from feat/ci-hardening
+- 2026-12-27T23:54:00Z [implementing] task complete: Task-1 to Task-8 and Task-29 (test helper, exported helpers, CLI tests for every command, unit tests, checker scripts importable with sample files, skill structure tests, srsp start config fix, tests on every PR, .claude/sessions/ ignored). Also removed the Co-Authored-By line from /srsp-apply Step 11 (needed by the skill test) and fixed /srsp-propose using the undocumented stage proposal-skipped (found by the skill test)
+- 2026-12-27T23:54:00Z [verified] tests run: passed 223/223 (104 new); validate-specs, validate-srsp-config (no warnings), srsp doctor OK. Verify-18, 19, 20, 22, 24, 26 done; Verify-1 CI evidence comes from partial PR 1
+- 2026-12-27T23:59:48Z [review-approved] engineer review approved: group 1 (partial PR 1), ready to commit

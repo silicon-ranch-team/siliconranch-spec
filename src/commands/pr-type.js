@@ -39,4 +39,4 @@ function prType(args, { cwd }) {
   }
 }
 
-module.exports = { prType };
+module.exports = { prType, parseArgs };
