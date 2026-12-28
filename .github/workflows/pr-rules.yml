@@ -1,0 +1,83 @@
+name: PR Rules
+
+on:
+  # Every PR, whatever its target branch. "edited" re-checks a new title or description;
+  # "labeled" and "unlabeled" re-check the changelog rule when no-changelog is added or removed.
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+# Every job here is quick and re-runs in full, so any newer event cancels the older run.
+concurrency:
+  group: pr-rules-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  watermark:
+    name: watermark
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      - name: Check for a Claude watermark
+        # The PR text goes through env, never into the script text, so it cannot run as a command.
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node .github/scripts/check-watermark.js
+
+  naming:
+    name: naming
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      - name: Check branch name and PR title
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node .github/scripts/check-pr-naming.js
+
+  changelog:
+    name: changelog
+    # PRs into development and main only. Partial PRs into a parent branch are skipped,
+    # so a feature adds one changelog entry, in its final PR.
+    if: ${{ github.base_ref == 'development' || github.base_ref == 'main' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      - name: Check CHANGELOG.md has an Unreleased line
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_REF: ${{ github.head_ref }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: node .github/scripts/check-changelog.js

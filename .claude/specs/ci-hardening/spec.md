@@ -9,13 +9,13 @@ proposed: 2026-12-27T23:49:09Z
 applied: ""
 archived: ""
 created-at: 2026-12-23T04:49:13Z
-stage-changed-at: 2026-12-28T01:53:07Z
+stage-changed-at: 2026-12-28T04:38:19Z
 created: 2026-12-23
-updated: 2026-12-28T01:53:07Z
-last-run: 2026-12-28T01:31:08Z
-test-result: passed (255/255)
-commit-hash: c53b740
-pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/28
+updated: 2026-12-28T04:38:19Z
+last-run: 2026-12-28T04:15:00Z
+test-result: passed (313/313)
+commit-hash: 581295b
+pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/29
 base-branch: development
 ticket-url: ""
 ---
@@ -105,3 +105,13 @@ Every PR, on every supported OS and Node version, runs tests that cover the CLI,
 - 2026-12-28T01:31:08Z [implementing] task complete: Task-9 to Task-15 (3 OS x Node 22/24 test matrix, engines >=22 with src/node-version.js and the check in bin/srsp.js, package install job and main -> src/cli.js, skill check step, concurrency and npm cache, node-version-file outside the matrix, coverage script and run summary). Base-change gap: validate.yml also runs on edited, only when the base changed
 - 2026-12-28T01:31:08Z [verified] tests run: passed 255/255 (32 new); npm run coverage passes (90% lines); package packed, installed in an empty project, srsp init/start/doctor and require() work. Verify-14 done; Verify-2, 3, 6, 12, 23 CI evidence comes from partial PR 2
 - 2026-12-28T01:53:07Z [review-approved] engineer review approved: group 2 (partial PR 2), ready to commit
+- 2026-12-28T03:42:12Z [committed] commit created: 581295b
+- 2026-12-28T03:42:12Z [pr-created] partial PR 2 opened: https://github.com/silicon-ranch-team/siliconranch-spec/pull/29
+- 2026-12-28T03:42:12Z [implementing] partial PR 2 kept open, more to come: archive at the last partial PR
+- 2026-12-28T03:42:12Z [implementing] Verify-2, 3, 6 CI evidence: run 52205781467 on partial PR 2 passed, 6 test jobs (ubuntu, windows, macos x Node 22, 24), package and skill check passed. macOS jobs first cancelled after 15m because GitHub had no macOS arm64 runners; passed on re-run. Coverage report step passed; Verify-23 waits on the engineer reading the job summary
+- 2026-12-28T03:53:44Z [implementing] Verify-23 evidence: engineer confirmed the coverage table in run 52205781467 job summary (file, line %, branch %, func %, uncovered lines), filled per file
+- 2026-12-28T03:54:56Z [implementing] partial PR 2 (#29) merged into feat/ci-hardening as d29a9a6; group 3 started on feat/ci-hardening-rules
+- 2026-12-28T04:15:00Z [implementing] decision: feature/ is an allowed branch prefix for the naming check (FR5), because /srsp-apply and /srsp-pr suggest feature/<spec-name>
+- 2026-12-28T04:15:00Z [implementing] task complete: Task-16, 17, 18, 30 (check-watermark.js, check-pr-naming.js, check-changelog.js, pr-rules.yml with watermark, naming, changelog jobs; required-checks guide and PR rules section in docs/cli.md). Changelog check skips release/vX.Y.Z and main heads
+- 2026-12-28T04:15:00Z [verified] tests run: passed 313/313 (58 new); validators pass; check-watermark and check-pr-naming pass on this branch. Verify-5 and 27 done; Verify-4 and 16 CI evidence comes from partial PR 3
+- 2026-12-28T04:38:19Z [review-approved] engineer review approved: group 3 (partial PR 3), ready to commit

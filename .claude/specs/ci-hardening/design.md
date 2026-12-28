@@ -40,7 +40,7 @@ All PR workflows use `concurrency: { group: ${{ github.workflow }}-${{ github.re
 - `bin/srsp.js` checks `process.versions.node` before loading anything else, using syntax every old Node can parse, and exits 1 with "SRSP needs Node 22 or newer. You have Node <version>." (FR2). The check lives in `src/node-version.js` (`isSupported(version)`) so it is unit tested.
 
 ### Branch and title rules (FR5)
-- Branch prefixes allowed: `feat/`, `fix/`, `chore/`, `ci/`, `docs/`, `refactor/`, `test/`, `release/`, `hotfix/`. Also allowed without a prefix check: `main` (the back-merge PR) and `dependabot/` (Dependabot PRs).
+- Branch prefixes allowed: `feat/`, `feature/`, `fix/`, `chore/`, `ci/`, `docs/`, `refactor/`, `test/`, `release/`, `hotfix/`. Also allowed without a prefix check: `main` (the back-merge PR) and `dependabot/` (Dependabot PRs).
 - Title pattern: `^(feat|fix|chore|ci|docs|refactor|test|release|hotfix|perf|build|revert)(\([a-z0-9._/-]+\))?!?: .+`.
 
 ### No-watermark rule (FR4)
@@ -146,10 +146,10 @@ changelogSection(text: string, version: string): string | null
 - [x] TODO-15: `coverage` script and a coverage step writing to `$GITHUB_STEP_SUMMARY`. ← FR23
 
 ### Group 3 — rules (`feat/ci-hardening-rules`)
-- [ ] TODO-16: `check-watermark.js` and its step in `pr-rules.yml`; remove the `Co-Authored-By` line from `/srsp-apply` Step 11. ← FR4
-- [ ] TODO-17: `check-pr-naming.js` and its step. ← FR5
-- [ ] TODO-18: `check-changelog.js` and its step, only on PRs into `development` and `main`, with the `no-changelog` label. ← FR16
-- [ ] TODO-30: Required-checks guide in `docs/cli.md`, and a test that every listed job name exists in the workflows. ← FR26
+- [x] TODO-16: `check-watermark.js` and its step in `pr-rules.yml`; remove the `Co-Authored-By` line from `/srsp-apply` Step 11. ← FR4
+- [x] TODO-17: `check-pr-naming.js` and its step. ← FR5
+- [x] TODO-18: `check-changelog.js` and its step, only on PRs into `development` and `main`, with the `no-changelog` label. ← FR16
+- [x] TODO-30: Required-checks guide in `docs/cli.md`, and a test that every listed job name exists in the workflows. ← FR26
 
 ### Group 4 — docs and maintenance (`feat/ci-hardening-docs-maintenance`)
 - [ ] TODO-19: `mkdocs.yml` `site_url` fix. ← FR11
@@ -199,3 +199,10 @@ Coverage: `npm run coverage` prints line coverage; CI writes it to the job summa
 - 2026-12-27: during group 1. The `Co-Authored-By` removal from `/srsp-apply` Step 11 (part of TODO-16) moved to group 1, because the skill structure test (FR22) fails while it is there. The same test found `/srsp-propose` setting an undocumented stage `proposal-skipped`; it now sets `proposal-approved` and the Decision Log records the skip, as its log format already said.
 - 2026-12-28: finding on partial PR 1 (#27): editing a PR's base does not start `validate.yml`, and re-running jobs reuses the old base. Group 2 decides: add `types: [opened, synchronize, reopened, edited]` with a job `if` that runs on `edited` only when `github.event.changes.base` is set, or document "close and reopen the PR".
 - 2026-12-28: group 2. Base-change gap solved by triggering `validate.yml` on `edited` too; each job runs on `edited` only when `github.event.changes.base` is set, and the concurrency group gives title and description edits their own group so they never cancel a real run. `bin/srsp.js` reads `SRSP_TEST_NODE_VERSION` so tests can pretend to be an older Node. The package job also runs `srsp start` before `srsp doctor`, because doctor needs an active spec.
+- 2026-12-28: during group 3.
+  - `feature/` is an allowed branch prefix (engineer decision): `/srsp-apply` and `/srsp-pr` suggest `feature/<spec-name>`, so without it SRSP's own default branch would fail the naming check.
+  - `findWatermarks` takes `[{ source, text }]`, so each hit names where it was found (PR description or commit hash).
+  - The changelog check compares the `## [Unreleased]` section of `CHANGELOG.md` at the merge base and at the PR head (`addedUnreleasedLines(baseText, headText)`), instead of reading diff hunks, because a hunk may not include the section heading.
+  - The changelog check skips release PRs (`release/vX.Y.Z`; `validate-release.js` checks their version entry) and the back-merge PR from `main`. Without this, every release PR into `main` would fail, because a release moves Unreleased into a version section.
+  - The PR rules checkouts use the PR head commit, so `git log origin/<base>..HEAD` lists only the PR's commits, not GitHub's merge commit.
+  - The required-checks guide lists the job names GitHub shows (`checks`, `test (ubuntu-latest, Node 22)`, `watermark`), not `workflow / job`. The test is in `tests/repo-files.test.js`, next to the FR25 test.

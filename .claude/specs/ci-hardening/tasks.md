@@ -29,10 +29,10 @@ Delivery: 5 partial PRs into the parent branch `feat/ci-hardening`, then one PR 
 - [x] Task-15: `coverage` script and job summary step ← TODO-15
 
 ## Group 3 — `feat/ci-hardening-rules` (partial PR 3)
-- [ ] Task-16: `check-watermark.js` and `pr-rules.yml` step (the `Co-Authored-By` line in `/srsp-apply` Step 11 was already removed in group 1, because the skill test needs it) ← TODO-16
-- [ ] Task-17: `check-pr-naming.js` and step ← TODO-17
-- [ ] Task-18: `check-changelog.js` and step, only on PRs into `development` and `main`, with `no-changelog` label ← TODO-18
-- [ ] Task-30: Required-checks guide in `docs/cli.md` and its job-name test ← TODO-30
+- [x] Task-16: `check-watermark.js` and `pr-rules.yml` step (the `Co-Authored-By` line in `/srsp-apply` Step 11 was already removed in group 1, because the skill test needs it) ← TODO-16
+- [x] Task-17: `check-pr-naming.js` and step ← TODO-17
+- [x] Task-18: `check-changelog.js` and step, only on PRs into `development` and `main`, with `no-changelog` label ← TODO-18
+- [x] Task-30: Required-checks guide in `docs/cli.md` and its job-name test ← TODO-30
 
 ## Group 4 — `feat/ci-hardening-docs-maintenance` (partial PR 4)
 - [ ] Task-19: `mkdocs.yml` `site_url` ← TODO-19
@@ -49,11 +49,11 @@ Delivery: 5 partial PRs into the parent branch `feat/ci-hardening`, then one PR 
 
 ## Verification Tasks
 - [x] Verify-1: Workflow test: `validate.yml` triggers on PRs into any branch, archive step `if` covers only development, main, `release/vX.Y.Z`; CI evidence on partial PR 1 (into `feat/ci-hardening`: tests run, archive skipped) (FR1)
-- [ ] Verify-2: Unit test `isSupported` (21.9 false, 22.0 true, 24.x true, 26.x true); CLI test: stop message below 22; workflow test: matrix has 3 OS x 22, 24; CI shows 6 test jobs (FR2)
-- [ ] Verify-3: `package` job passes in CI, including `require('silicon-ranch-spec')` (FR3)
+- [x] Verify-2: Unit test `isSupported` (21.9 false, 22.0 true, 24.x true, 26.x true); CLI test: stop message below 22; workflow test: matrix has 3 OS x 22, 24; CI shows 6 test jobs (FR2)
+- [x] Verify-3: `package` job passes in CI, including `require('silicon-ranch-spec')` (FR3)
 - [ ] Verify-4: Unit tests for `findWatermarks` (PR body hit, commit hit, case-insensitive, clean text); skill test finds no `Co-Authored-By`; a test PR with the line fails (FR4)
-- [ ] Verify-5: Unit tests for `checkBranch` and `checkTitle` (each prefix, `main`, `dependabot/`, bad name, bad title) (FR5)
-- [ ] Verify-6: Skill check step runs in CI; a fixture skill with no description fails the skill test (FR6)
+- [x] Verify-5: Unit tests for `checkBranch` and `checkTitle` (each prefix, `main`, `dependabot/`, bad name, bad title) (FR5)
+- [x] Verify-6: Skill check step runs in CI; a fixture skill with no description fails the skill test (FR6)
 - [ ] Verify-7: Unit test `releaseVersionFromRef`; workflow test: `back-merge.yml` runs on push to `main`, calls `gh pr create --base development --head main`, has no merge command, body mentions merge commit; check at the next release (FR7)
 - [ ] Verify-8: Unit test `changelogSection`; workflow test: `--provenance`, `id-token: write`, release step; `package.json` has `repository`; check release page and npm provenance at the next release (FR8)
 - [ ] Verify-9: Workflow test: `report.yml` has `schedule` and `workflow_dispatch`, writes to `$GITHUB_STEP_SUMMARY`, opens no issue; manual run shows the report (FR9)
@@ -70,10 +70,10 @@ Delivery: 5 partial PRs into the parent branch `feat/ci-hardening`, then one PR 
 - [x] Verify-20: Validator tests: each bad fixture fails with the expected message, each good one passes (FR20)
 - [ ] Verify-21: actionlint step passes in CI; script tests pass (FR21)
 - [x] Verify-22: Skill structure tests: one failing fixture per rule (FR22)
-- [ ] Verify-23: CI job summary shows line coverage per file (FR23)
+- [x] Verify-23: CI job summary shows line coverage per file (FR23)
 - [x] Verify-24: CLI test: `srsp start` creates a per-spec `.srsp-config.md` that `validate-srsp-config.js` accepts with no warning (FR24)
 - [x] Verify-26: Test reads `.gitignore` and finds `.claude/sessions/`; `git status` does not list a new file there (FR25)
-- [ ] Verify-27: Test: every job name in the `docs/cli.md` required-checks guide exists in a workflow file (FR26)
+- [x] Verify-27: Test: every job name in the `docs/cli.md` required-checks guide exists in a workflow file (FR26)
 - [ ] Verify-25: Full suite passes on Windows locally and on all 6 CI jobs (NFR1, NFR2: CI under 10 minutes)
 
 ## Review / Release Tasks
