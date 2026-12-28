@@ -146,3 +146,4 @@ Every PR, on every supported OS and Node version, runs tests that cover the CLI,
 - 2026-12-28T22:23:44Z [applied] final partial PR: 5 https://github.com/silicon-ranch-team/siliconranch-spec/pull/32
 - 2026-12-28T22:23:44Z [done] spec done: all 5 partial PRs merged into feat/ci-hardening; all tasks done; Verify-4, 7, 8, 9, 11, 12, 25 left for the final PR and the 0.3.0 release
 - 2026-12-28T22:23:44Z [archived] spec archived: moved to .claude/specs/archive/ci-hardening on feat/ci-hardening, the last commit before its PR into development
+- 2026-12-28T22:40:00Z [archived] finalize commit: committed by engineer (da51c31)
