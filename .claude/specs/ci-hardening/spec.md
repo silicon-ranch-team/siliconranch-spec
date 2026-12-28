@@ -9,13 +9,13 @@ proposed: 2026-12-27T23:49:09Z
 applied: ""
 archived: ""
 created-at: 2026-12-23T04:49:13Z
-stage-changed-at: 2026-12-28T04:38:19Z
+stage-changed-at: 2026-12-28T05:27:09Z
 created: 2026-12-23
-updated: 2026-12-28T04:38:19Z
-last-run: 2026-12-28T04:15:00Z
-test-result: passed (313/313)
-commit-hash: 581295b
-pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/29
+updated: 2026-12-28T05:27:09Z
+last-run: 2026-12-28T05:17:38Z
+test-result: passed (321/321)
+commit-hash: 419ffa0
+pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/30
 base-branch: development
 ticket-url: ""
 ---
@@ -115,3 +115,12 @@ Every PR, on every supported OS and Node version, runs tests that cover the CLI,
 - 2026-12-28T04:15:00Z [implementing] task complete: Task-16, 17, 18, 30 (check-watermark.js, check-pr-naming.js, check-changelog.js, pr-rules.yml with watermark, naming, changelog jobs; required-checks guide and PR rules section in docs/cli.md). Changelog check skips release/vX.Y.Z and main heads
 - 2026-12-28T04:15:00Z [verified] tests run: passed 313/313 (58 new); validators pass; check-watermark and check-pr-naming pass on this branch. Verify-5 and 27 done; Verify-4 and 16 CI evidence comes from partial PR 3
 - 2026-12-28T04:38:19Z [review-approved] engineer review approved: group 3 (partial PR 3), ready to commit
+- 2026-12-28T05:16:35Z [committed] commit created: 419ffa0
+- 2026-12-28T05:16:35Z [pr-created] partial PR 3 opened: https://github.com/silicon-ranch-team/siliconranch-spec/pull/30
+- 2026-12-28T05:16:35Z [implementing] partial PR 3 kept open, more to come: archive at the last partial PR
+- 2026-12-28T05:16:35Z [implementing] Verify-16 CI evidence: on partial PR 3 (#30 into feat/ci-hardening) the changelog job was skipped; watermark, naming, and all 8 Validate PR jobs passed (runs 52226048889, 52226047233). Verify-4 still needs a PR with a watermark line that fails
+- 2026-12-28T05:16:35Z [implementing] partial PR 3 (#30) merged into feat/ci-hardening as 60de5e7; group 4 started on feat/ci-hardening-docs-maintenance
+- 2026-12-28T05:17:38Z [implementing] task complete: Task-19, 20, 24, 25 (mkdocs.yml site_url set to the real Pages address, docs.yml builds with --strict, report.yml weekly and on demand into the run summary, .github/dependabot.yml for github-actions and npm into development with chore(deps) titles)
+- 2026-12-28T05:17:38Z [verified] tests run: passed 321/321 (8 new). mkdocs is not installed locally; the checks job runs mkdocs build --strict on the PR. Verify-10 and 13 done; Verify-9 and 11 need main (manual report run, site links after deploy), so they are checked at release 0.3.0
+- 2026-12-28T05:26:44Z [verified] decision: keep MkDocs in this spec; moving the docs site to Docusaurus becomes a later spec (docs-docusaurus), after ci-hardening
+- 2026-12-28T05:27:09Z [review-approved] engineer review approved: group 4 (partial PR 4), ready to commit

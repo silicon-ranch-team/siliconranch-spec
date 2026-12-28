@@ -35,10 +35,10 @@ Delivery: 5 partial PRs into the parent branch `feat/ci-hardening`, then one PR 
 - [x] Task-30: Required-checks guide in `docs/cli.md` and its job-name test ← TODO-30
 
 ## Group 4 — `feat/ci-hardening-docs-maintenance` (partial PR 4)
-- [ ] Task-19: `mkdocs.yml` `site_url` ← TODO-19
-- [ ] Task-20: `docs.yml` `--strict` ← TODO-20
-- [ ] Task-24: `report.yml` ← TODO-24
-- [ ] Task-25: `.github/dependabot.yml` ← TODO-25
+- [x] Task-19: `mkdocs.yml` `site_url` ← TODO-19
+- [x] Task-20: `docs.yml` `--strict` ← TODO-20
+- [x] Task-24: `report.yml` ← TODO-24
+- [x] Task-25: `.github/dependabot.yml` ← TODO-25
 
 ## Group 5 — `feat/ci-hardening-release-final` (partial PR 5, last)
 - [ ] Task-22: `back-merge.yml` and PR template back-merge line ← TODO-22
@@ -57,13 +57,13 @@ Delivery: 5 partial PRs into the parent branch `feat/ci-hardening`, then one PR 
 - [ ] Verify-7: Unit test `releaseVersionFromRef`; workflow test: `back-merge.yml` runs on push to `main`, calls `gh pr create --base development --head main`, has no merge command, body mentions merge commit; check at the next release (FR7)
 - [ ] Verify-8: Unit test `changelogSection`; workflow test: `--provenance`, `id-token: write`, release step; `package.json` has `repository`; check release page and npm provenance at the next release (FR8)
 - [ ] Verify-9: Workflow test: `report.yml` has `schedule` and `workflow_dispatch`, writes to `$GITHUB_STEP_SUMMARY`, opens no issue; manual run shows the report (FR9)
-- [ ] Verify-10: Test parses `.github/dependabot.yml` and finds `github-actions` and `npm` (FR10)
+- [x] Verify-10: Test parses `.github/dependabot.yml` and finds `github-actions` and `npm` (FR10)
 - [ ] Verify-11: Test reads `mkdocs.yml` `site_url` = `https://silicon-ranch-team.github.io/siliconranch-spec/`; manual check of site links after deploy (FR11)
 - [ ] Verify-12: Workflow test: PR workflows have `concurrency.cancel-in-progress: true` and `cache: npm`; CI evidence: second push cancels the first run (FR12)
-- [ ] Verify-13: Workflow test: `docs.yml` runs `mkdocs build --strict` (FR13)
+- [x] Verify-13: Workflow test: `docs.yml` runs `mkdocs build --strict` (FR13)
 - [x] Verify-14: Workflow test: no workflow hard-codes `node-version` outside the matrix (FR14)
 - Verify-15: none, FR15 postponed to a later spec
-- [ ] Verify-16: Unit tests for `checkChangelog` (src change without line fails, with line passes, `no-changelog` label passes, docs-only change passes); workflow test: changelog job `if` runs only for `development` and `main` bases; CI evidence: partial PR 3 skips it (FR16)
+- [x] Verify-16: Unit tests for `checkChangelog` (src change without line fails, with line passes, `no-changelog` label passes, docs-only change passes); workflow test: changelog job `if` runs only for `development` and `main` bases; CI evidence: partial PR 3 skips it (FR16)
 - [ ] Verify-17: Unit tests for `tagState` and `releaseVersionFromRef`; workflow test: `tag-create.yml` and `tag-enforce.yml` are gone and `release-tag.yml` runs both modes (FR17)
 - [x] Verify-18: CLI integration tests pass for all 9 commands, with a pass and a fail case each (FR18)
 - [x] Verify-19: Unit tests pass for exported command helpers (FR19)
