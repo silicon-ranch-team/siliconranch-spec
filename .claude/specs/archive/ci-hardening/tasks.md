@@ -68,7 +68,7 @@ Delivery: 5 partial PRs into the parent branch `feat/ci-hardening`, then one PR 
 - [x] Verify-18: CLI integration tests pass for all 9 commands, with a pass and a fail case each (FR18)
 - [x] Verify-19: Unit tests pass for exported command helpers (FR19)
 - [x] Verify-20: Validator tests: each bad fixture fails with the expected message, each good one passes (FR20)
-- [ ] Verify-21: actionlint step passes in CI; script tests pass (FR21)
+- [x] Verify-21: actionlint step passes in CI; script tests pass (FR21)
 - [x] Verify-22: Skill structure tests: one failing fixture per rule (FR22)
 - [x] Verify-23: CI job summary shows line coverage per file (FR23)
 - [x] Verify-24: CLI test: `srsp start` creates a per-spec `.srsp-config.md` that `validate-srsp-config.js` accepts with no warning (FR24)

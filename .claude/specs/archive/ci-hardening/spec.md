@@ -2,20 +2,20 @@
 spec: ci-hardening
 title: CI Hardening and Test Coverage
 author: Gabriel Jaramillo
-status: active
-stage: review-approved
+status: archived
+stage: archived
 explored: 2026-12-24T05:39:22Z
 proposed: 2026-12-27T23:49:09Z
-applied: ""
-archived: ""
+applied: 2026-12-28T20:58:00Z
+archived: 2026-12-28T22:23:44Z
 created-at: 2026-12-23T04:49:13Z
-stage-changed-at: 2026-12-28T20:55:40Z
+stage-changed-at: 2026-12-28T22:23:44Z
 created: 2026-12-23
-updated: 2026-12-28T20:55:40Z
+updated: 2026-12-28T22:23:44Z
 last-run: 2026-12-28T20:49:13Z
 test-result: passed (357/357)
-commit-hash: 4a3ba69
-pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/31
+commit-hash: 2488bb8
+pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/32
 base-branch: development
 ticket-url: ""
 ---
@@ -136,3 +136,13 @@ Every PR, on every supported OS and Node version, runs tests that cover the CLI,
 - 2026-12-28T20:49:13Z [implementing] task complete: Task-22, 23, 26, 27, 28 (back-merge.yml and back-merge.js, PR template back-merge line; extract-changelog.js, npm publish --provenance, GitHub Release, package.json repository; release-tag.js and release-tag.yml, tag-create.yml and tag-enforce.yml removed; actionlint step; README, docs/cli.md, AGENTS.md, CHANGELOG Unreleased planned as 0.3.0)
 - 2026-12-28T20:49:13Z [verified] tests run: passed 357/357 (35 new); actionlint 1.7.12 passes locally (without shellcheck); spec validation passes. Verify-17 done; Verify-21 and 25 CI evidence comes from partial PR 5 and the final PR; Verify-7 and 8 are checked at release 0.3.0
 - 2026-12-28T20:55:40Z [review-approved] engineer review approved: group 5 (partial PR 5, last), ready to commit
+- 2026-12-28T20:58:00Z [committed] commit created: 2488bb8
+- 2026-12-28T20:58:00Z [pr-created] partial PR 5 opened: https://github.com/silicon-ranch-team/siliconranch-spec/pull/32
+- 2026-12-28T20:58:00Z [applied] apply complete: implemented, verified, reviewed, committed, PR created/skipped
+- 2026-12-28T20:58:00Z [applied] archive: last partial PR
+- 2026-12-28T21:22:59Z [applied] partial PR 5 (#32) merged into feat/ci-hardening as 1809919 before the archive commit; per /srsp-apply Step 14 (all partial PRs are merged), the spec is archived on feat/ci-hardening as the last commit before its PR into development
+- 2026-12-28T21:22:59Z [applied] Verify-21 CI evidence: the checks job on partial PR 5 (actionlint 1.7.12 with shellcheck) passed; watermark and naming passed, changelog skipped; macOS Node 24 again got no runner (cancelled)
+- 2026-12-28T21:22:59Z [applied] RELEASE_TOKEN checked by the engineer: Contents read and write (added), Pull requests read and write, expires 2027-08
+- 2026-12-28T22:23:44Z [applied] final partial PR: 5 https://github.com/silicon-ranch-team/siliconranch-spec/pull/32
+- 2026-12-28T22:23:44Z [done] spec done: all 5 partial PRs merged into feat/ci-hardening; all tasks done; Verify-4, 7, 8, 9, 11, 12, 25 left for the final PR and the 0.3.0 release
+- 2026-12-28T22:23:44Z [archived] spec archived: moved to .claude/specs/archive/ci-hardening on feat/ci-hardening, the last commit before its PR into development
