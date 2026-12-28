@@ -1,11 +1,8 @@
 name: Validate PR
 
 on:
+  # Every PR, whatever its target branch, including partial PRs into a parent branch.
   pull_request:
-    branches:
-      - development
-      - main
-      - 'release/**'
 
 jobs:
   validate:

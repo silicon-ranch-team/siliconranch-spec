@@ -61,4 +61,4 @@ function status(args, { cwd }) {
   }
 }
 
-module.exports = { status };
+module.exports = { status, readFrontmatter };

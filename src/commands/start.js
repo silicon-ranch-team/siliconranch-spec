@@ -91,11 +91,7 @@ generated: ${today}
 # ${heading}: ${title}
 `;
 
-  const configMd = `---
-spec: ${name}
----
-
-# SRSP Config Overrides
+  const configMd = `# SRSP Config Overrides
 
 Uncomment and edit any override you need. Empty values mean "use framework defaults".
 
@@ -136,4 +132,4 @@ Uncomment and edit any override you need. Empty values mean "use framework defau
   console.log('Next step: run `/srsp-explore` in Claude Code.');
 }
 
-module.exports = { start };
+module.exports = { start, NAME_RE };

@@ -62,4 +62,4 @@ function init(args, { cwd }) {
   console.log('\nSRSP framework installed. Run `/srsp-start` in Claude Code to create your first spec.');
 }
 
-module.exports = { init };
+module.exports = { init, copyDir, normalizeSkillStructure, FRAMEWORK_ASSETS };
