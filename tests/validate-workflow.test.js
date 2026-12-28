@@ -185,3 +185,82 @@ describe('report.yml (FR9)', () => {
     assert.deepStrictEqual(report.permissions, { contents: 'read' });
   });
 });
+
+describe('release-tag.yml (FR17)', () => {
+  const tagWf = load('release-tag.yml');
+  const runs = tagWf.jobs['release-tag'].steps.map((s) => s.run).filter(Boolean);
+
+  it('replaces tag-create.yml and tag-enforce.yml', () => {
+    assert.ok(!fs.existsSync(path.join(WORKFLOWS, 'tag-create.yml')), 'tag-create.yml still exists');
+    assert.ok(!fs.existsSync(path.join(WORKFLOWS, 'tag-enforce.yml')), 'tag-enforce.yml still exists');
+  });
+
+  it('runs on push to main, creating the tag first and then checking it', () => {
+    assert.deepStrictEqual(tagWf.on.push.branches, ['main']);
+    assert.deepStrictEqual(runs, ['node .github/scripts/release-tag.js create', 'node .github/scripts/release-tag.js enforce']);
+  });
+
+  it('pushes the tag with RELEASE_TOKEN, so release.yml starts', () => {
+    const checkout = tagWf.jobs['release-tag'].steps.find((s) => String(s.uses).startsWith('actions/checkout'));
+    assert.strictEqual(checkout.with.token, '${{ secrets.RELEASE_TOKEN }}');
+  });
+});
+
+describe('back-merge.yml (FR7)', () => {
+  const backWf = load('back-merge.yml');
+  const backSteps = backWf.jobs['back-merge'].steps;
+  const text = fs.readFileSync(path.join(WORKFLOWS, 'back-merge.yml'), 'utf-8');
+
+  it('runs on push to main', () => {
+    assert.deepStrictEqual(backWf.on.push.branches, ['main']);
+  });
+
+  it('opens the PR only for a release merge, with RELEASE_TOKEN', () => {
+    const open = backSteps.find((s) => s.name === 'Open the back-merge PR');
+    assert.strictEqual(open.run, 'node .github/scripts/back-merge.js');
+    assert.match(open.if, /steps\.release\.outputs\.version != ''/);
+    assert.strictEqual(open.env.GH_TOKEN, '${{ secrets.RELEASE_TOKEN }}');
+  });
+
+  it('opens a PR from main into development and never merges', () => {
+    const script = fs.readFileSync(path.join(__dirname, '..', '.github', 'scripts', 'back-merge.js'), 'utf-8');
+    assert.match(script, /'pr', 'create', '--base', 'development', '--head', 'main'/);
+    assert.doesNotMatch(script + text, /pr', 'merge|gh pr merge|git merge/);
+  });
+});
+
+describe('release.yml (FR8)', () => {
+  const rel = load('release.yml');
+  const relSteps = rel.jobs.publish.steps;
+
+  it('publishes with provenance and may sign and write releases', () => {
+    assert.strictEqual(relSteps.find((s) => s.name === 'Publish to npm').run, 'npm publish --provenance');
+    assert.deepStrictEqual(rel.jobs.publish.permissions, { contents: 'write', 'id-token': 'write' });
+  });
+
+  it('creates a GitHub Release from the CHANGELOG section', () => {
+    const release = relSteps.find((s) => s.name === 'Create the GitHub Release').run;
+    assert.match(release, /extract-changelog\.js "\$PKG_VERSION"/);
+    assert.match(release, /gh release create "v\$PKG_VERSION" .*--notes-file/);
+  });
+
+  it('has a package.json repository field that matches the repo, as provenance needs', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'package.json'), 'utf-8'));
+    assert.deepStrictEqual(pkg.repository, { type: 'git', url: 'git+https://github.com/silicon-ranch-team/siliconranch-spec.git' });
+  });
+});
+
+describe('actionlint (FR21)', () => {
+  it('lints every workflow in the checks job, with a pinned version', () => {
+    const lint = step('checks', 'Lint workflows').run;
+    assert.match(lint, /rhysd\/actionlint\/v(\d+\.\d+\.\d+)\/scripts\/download-actionlint\.bash\) \1/);
+    assert.match(lint, /\.\/actionlint -color/);
+  });
+
+  it('every workflow file parses', () => {
+    for (const file of fs.readdirSync(WORKFLOWS).filter((f) => /\.ya?ml$/.test(f))) {
+      const wf = load(file);
+      assert.ok(wf && wf.jobs && Object.keys(wf.jobs).length > 0, `${file} has no jobs`);
+    }
+  });
+});

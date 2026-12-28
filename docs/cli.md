@@ -115,7 +115,10 @@ The `PR Rules` workflow runs on every PR:
 
 ## Publishing
 
-1. Bump the version in `package.json`.
-2. Update `CHANGELOG.md`.
-3. Tag the release: `git tag vX.Y.Z`.
-4. Publish: `npm publish`.
+1. From `development`, create `release/vX.Y.Z`. Bump the version in `package.json` and move the `## [Unreleased]` lines of `CHANGELOG.md` into a `## [X.Y.Z] - <date>` section.
+2. Open a PR from `release/vX.Y.Z` into `main`. The `Release Check` workflow checks the branch name, version, and changelog.
+3. After it merges, the `Release Tag` workflow creates and checks the tag `vX.Y.Z`. Do not tag by hand unless that workflow failed; its message gives the commands.
+4. The tag starts `Release to npm`, which runs `npm publish --provenance` and creates a GitHub Release with that version's changelog section.
+5. The `Back-merge` workflow opens a PR from `main` into `development`. Merge it with **Create a merge commit**, not rebase.
+
+The workflows need two secrets: `NPM_TOKEN` (npm automation token) and `RELEASE_TOKEN` (a GitHub token that can push tags and open PRs).

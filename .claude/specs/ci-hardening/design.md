@@ -159,11 +159,11 @@ changelogSection(text: string, version: string): string | null
 - TODO-21: removed, FR15 (external link check) postponed to a later spec.
 
 ### Group 5 — release (`feat/ci-hardening-release-final`)
-- [ ] TODO-22: `back-merge.yml`; back-merge line in the PR template's Release Checklist. ← FR7
-- [ ] TODO-23: `extract-changelog.js`, `--provenance`, GitHub Release step, `repository` field. ← FR8
-- [ ] TODO-26: `release-tag.js` and `release-tag.yml`; delete `tag-create.yml` and `tag-enforce.yml`. ← FR17
-- [ ] TODO-27: actionlint step in `validate.yml`; workflow test asserts no hard-coded `node-version` and parses every workflow. ← FR21, FR14
-- [ ] TODO-28: Docs (`docs/cli.md`, `README.md`) and CHANGELOG "What changes for you" (Node 22 minimum, new checks, `no-changelog` label, back-merge merge commit). ← FR2, FR4, FR5, FR7, FR16
+- [x] TODO-22: `back-merge.yml`; back-merge line in the PR template's Release Checklist. ← FR7
+- [x] TODO-23: `extract-changelog.js`, `--provenance`, GitHub Release step, `repository` field. ← FR8
+- [x] TODO-26: `release-tag.js` and `release-tag.yml`; delete `tag-create.yml` and `tag-enforce.yml`. ← FR17
+- [x] TODO-27: actionlint step in `validate.yml`; workflow test asserts no hard-coded `node-version` and parses every workflow. ← FR21, FR14
+- [x] TODO-28: Docs (`docs/cli.md`, `README.md`) and CHANGELOG "What changes for you" (Node 22 minimum, new checks, `no-changelog` label, back-merge merge commit). ← FR2, FR4, FR5, FR7, FR16
 
 ## Testing Strategy
 All tests use `node:test` (built in). No new runtime dependencies; `js-yaml` stays the only dev dependency (NFR1).
@@ -209,3 +209,11 @@ Coverage: `npm run coverage` prints line coverage; CI writes it to the job summa
 - 2026-12-28: during group 4.
   - Dependabot PRs target `development` and use `commit-message: { prefix: chore, include: scope }`, so their titles (`chore(deps): bump ...`, `chore(deps-dev): bump ...`) pass the naming check. A test checks both titles.
   - `report.yml` runs `srsp report active` every Monday at 13:00 UTC and on demand. GitHub runs a scheduled or manual workflow only from the default branch (`main`), so the first manual run (Verify-9) and the site link check (Verify-11) happen after release 0.3.0.
+- 2026-12-28: during group 4. macOS test jobs waited for a GitHub runner and were cancelled on PR #29 and PR #31, even after re-runs. Running macOS only on PRs into `development`, `main`, and release branches was built and then declined by the engineer; the 3 OS x 2 Node matrix stays on every PR. The tests pass on all 3 OSes; a stuck macOS job is a GitHub capacity problem, and the engineer decides at merge time.
+- 2026-12-28: during group 5.
+  - `back-merge.js` holds the back-merge PR title and body (tested) and the `gh` calls. `release-tag.js` has a third mode, `version`, which `back-merge.yml` uses to find the release version. Both workflows find the release the same way.
+  - `release-tag.yml` is one job: `release-tag.js create` with `RELEASE_TOKEN`, then `release-tag.js enforce` with the default token. Tag messages and behavior match the old workflows.
+  - `release.yml` creates the GitHub Release with `gh release create --verify-tag`, with notes from `extract-changelog.js`.
+  - actionlint 1.7.12 runs in the `checks` job through its pinned download script. `"$GITHUB_OUTPUT"` is now quoted in `validate.yml` for shellcheck.
+  - `.claude/AGENTS.md` lists the new workflows, and notes that the back-merge PR is the one merge commit into `development`.
+  - CHANGELOG `## [Unreleased]` now says "Planned as 0.3.0", because Node 22 is the new minimum.

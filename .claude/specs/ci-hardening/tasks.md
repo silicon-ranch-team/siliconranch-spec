@@ -41,11 +41,11 @@ Delivery: 5 partial PRs into the parent branch `feat/ci-hardening`, then one PR 
 - [x] Task-25: `.github/dependabot.yml` ← TODO-25
 
 ## Group 5 — `feat/ci-hardening-release-final` (partial PR 5, last)
-- [ ] Task-22: `back-merge.yml` and PR template back-merge line ← TODO-22
-- [ ] Task-23: `extract-changelog.js`, `--provenance`, GitHub Release, `repository` field ← TODO-23
-- [ ] Task-26: `release-tag.js`, `release-tag.yml`, delete the two old tag workflows ← TODO-26
-- [ ] Task-27: actionlint step and extended workflow test ← TODO-27
-- [ ] Task-28: Docs and CHANGELOG "What changes for you" ← TODO-28
+- [x] Task-22: `back-merge.yml` and PR template back-merge line ← TODO-22
+- [x] Task-23: `extract-changelog.js`, `--provenance`, GitHub Release, `repository` field ← TODO-23
+- [x] Task-26: `release-tag.js`, `release-tag.yml`, delete the two old tag workflows ← TODO-26
+- [x] Task-27: actionlint step and extended workflow test ← TODO-27
+- [x] Task-28: Docs and CHANGELOG "What changes for you" ← TODO-28
 
 ## Verification Tasks
 - [x] Verify-1: Workflow test: `validate.yml` triggers on PRs into any branch, archive step `if` covers only development, main, `release/vX.Y.Z`; CI evidence on partial PR 1 (into `feat/ci-hardening`: tests run, archive skipped) (FR1)
@@ -64,7 +64,7 @@ Delivery: 5 partial PRs into the parent branch `feat/ci-hardening`, then one PR 
 - [x] Verify-14: Workflow test: no workflow hard-codes `node-version` outside the matrix (FR14)
 - Verify-15: none, FR15 postponed to a later spec
 - [x] Verify-16: Unit tests for `checkChangelog` (src change without line fails, with line passes, `no-changelog` label passes, docs-only change passes); workflow test: changelog job `if` runs only for `development` and `main` bases; CI evidence: partial PR 3 skips it (FR16)
-- [ ] Verify-17: Unit tests for `tagState` and `releaseVersionFromRef`; workflow test: `tag-create.yml` and `tag-enforce.yml` are gone and `release-tag.yml` runs both modes (FR17)
+- [x] Verify-17: Unit tests for `tagState` and `releaseVersionFromRef`; workflow test: `tag-create.yml` and `tag-enforce.yml` are gone and `release-tag.yml` runs both modes (FR17)
 - [x] Verify-18: CLI integration tests pass for all 9 commands, with a pass and a fail case each (FR18)
 - [x] Verify-19: Unit tests pass for exported command helpers (FR19)
 - [x] Verify-20: Validator tests: each bad fixture fails with the expected message, each good one passes (FR20)

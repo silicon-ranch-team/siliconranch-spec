@@ -21,6 +21,10 @@
   ],
   "author": "",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/silicon-ranch-team/siliconranch-spec.git"
+  },
   "engines": {
     "node": ">=22"
   },
