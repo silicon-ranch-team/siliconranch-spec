@@ -1,0 +1,22 @@
+# Weekly update PRs for GitHub Actions versions and npm dev dependencies.
+# The "chore(deps): ..." title passes the PR Rules naming check, and the PRs
+# target development, like any other change.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: development
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+
+  - package-ecosystem: npm
+    directory: /
+    target-branch: development
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope

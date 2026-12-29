@@ -42,6 +42,10 @@ function doctor(args, { cwd }) {
   }
 
   const name = fs.readFileSync(activeFile, 'utf-8').trim();
+  if (!name) {
+    console.error('No active spec. Run `srsp status` or `srsp switch <name>`.');
+    process.exit(1);
+  }
   const specDir = path.join(specsDir, name);
   const specMd = path.join(specDir, 'spec.md');
 
@@ -99,4 +103,4 @@ function doctor(args, { cwd }) {
   }
 }
 
-module.exports = { doctor };
+module.exports = { doctor, readFrontmatter, ALLOWED_STAGES, ALLOWED_STATUSES };

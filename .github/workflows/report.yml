@@ -1,0 +1,32 @@
+name: Weekly Spec Report
+
+on:
+  # Every Monday at 13:00 UTC, and on demand from the Actions tab.
+  schedule:
+    - cron: '0 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    name: report
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+
+      - name: Write the spec report to the run summary
+        # Unfinished and stale specs, in the run summary only. No issue is opened.
+        run: |
+          {
+            echo '## Spec report'
+            echo
+            node bin/srsp.js report active
+          } >> "$GITHUB_STEP_SUMMARY"

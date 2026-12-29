@@ -3,6 +3,7 @@
 .claude/todos/
 .claude/plans/
 .claude/tmp/
+.claude/sessions/
 
 # Dependencies
 node_modules/

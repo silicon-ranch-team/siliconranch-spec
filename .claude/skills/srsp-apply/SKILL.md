@@ -82,8 +82,8 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
      - `verified` — ask: `Proceed to engineer review`, `Re-run tests`, `Return to implementation`, or `Cancel`.
      - `review-approved` — ask: `Commit`, `Skip commit and create PR`, `Skip commit and PR`, or `Go back`.
      - `committed` — ask: `Create PR`, `Skip PR`, or `Go back`.
-     - `pr-created` — finalize to `applied` and recommend `/srsp-archive`.
-     - `applied` — inform the engineer and recommend `/srsp-archive`.
+     - `pr-created` — go to Step 13 (find the PR type, then finalize).
+     - `applied` — go to Step 14 (archive before merge).
    - Update `spec.md` metadata and Decision Log when the resume point is selected.
    - Append to Decision Log using the format from `docs/state-machine.md`:
      - `<timestamp> [<new-stage>] apply resumed: ready to continue from <stage>`
@@ -146,6 +146,7 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
 
 11. **Commit (`/srsp-commit` behavior, engineer-triggered).**
    - Generate a commit message draft from the spec title and tasks.
+   - Do not archive the spec in this commit. It is archived in the last commit on the PR branch once the PR is open (Step 14).
    - Apply `commit-prefix` from `.srsp-config.md` if set (non-empty).
    - Show files to commit and the message.
    - Ask the engineer:
@@ -155,7 +156,7 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
      - `Skip commit` — record reason, proceed to PR step.
        - Append: `<timestamp> [committed] commit skipped: <reason>`
      - `Cancel` — stop.
-   - Use the commit convention the project follows. Append `Co-Authored-By: Claude <noreply@anthropic.com>` if that is the project convention.
+   - Use the commit convention the project follows. Never add a co-author line or any other line that credits Claude.
 
 12. **Open PR (`/srsp-pr` behavior, engineer-triggered).**
    - Reuse the development/production branch detection from Step 4, respecting `pr-target` from `.srsp-config.md` or `base-branch` from `spec.md` if set.
@@ -173,15 +174,33 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
    - If PR skipped, append:
      - `<timestamp> [pr-created] PR skipped: <reason>`
 
-13. **Finalize apply.**
-   - Update `spec.md` metadata:
+13. **Find the PR type, then finalize apply.**
+   - Run `srsp pr-type <target-branch> --source <current-branch>` and follow its answer. It reads the development branch from `pr-target` in `.srsp-config.md`; pass `--dev <branch>` when the spec sets a different one.
+     - `regular` — the PR targets the development branch, the production branch (`main`, `master`, `production`; a hotfix goes straight to what is broken), or a release branch (`release/vX.Y.Z`). Never offer partial PR choices.
+     - `partial` — the PR targets any other branch, which is a parent branch (for example `feat/…`, `hotfix/<name>`, or `release/<name>`). No question is needed to decide this.
+   - For a partial PR, record its link in the Decision Log, so every partial PR link is kept. `<n>` is the number of `[pr-created] partial PR <n> opened:` entries already logged, plus 1. `pr-url` holds the latest link:
+     - `<timestamp> [pr-created] partial PR <n> opened: <url>`
+   - Then decide whether it is the last partial PR:
+     - `last: yes` (the source branch ends with `-final` or `_final`) — it is the last one; do not ask.
+     - `last: ask` — ask: `Last partial PR`, `More partial PRs to come`, or `All partial PRs are merged`.
+   - If the answer is `More partial PRs to come`: do not finalize and do not archive. Set `stage: implementing`, update `stage-changed-at` and `updated`, append `<timestamp> [implementing] partial PR <n> kept open, more to come: archive at the last partial PR`, and stop. The next part continues with `/srsp-apply`.
+   - Otherwise update `spec.md` metadata:
      - `stage: applied`
      - `applied: <ISO timestamp>`
      - `updated: <ISO timestamp>`
      - `stage-changed-at: <ISO timestamp>`
    - Append to Decision Log using the format from `docs/state-machine.md`:
      - `<timestamp> [applied] apply complete: implemented, verified, reviewed, committed, PR created/skipped`
-   - Recommend `/srsp-archive` to finalize.
+
+14. **Done and archive (required).**
+   - Every finished spec is marked Done and then Archived, in one step and one commit, before its work is merged into the development, production, or a release branch. A spec is finished only once it is archived; Done alone is not finished. `srsp pre-merge` fails the PR check otherwise. There is no option to skip it.
+   - By PR type (from Step 13):
+     - **Regular PR** — the work is complete and the PR is open. Invoke `/srsp-archive` now; the archive is the last commit on this PR branch, and the PR link is already saved in the spec.
+     - **Last partial PR** — invoke `/srsp-archive` now, as the last commit on this partial PR. It logs `final partial PR: <n> <url>`.
+     - **All partial PRs are merged** — switch to the parent branch, pull it, and invoke `/srsp-archive` there as the last commit before the parent branch's PR. It logs `final partial PR: <n> <url>` with the last partial PR's number and link.
+   - If the engineer stops before archiving, `/srsp-resume` returns here, and the PR must not be merged until it is done.
+   - Append to Decision Log before the archive:
+     - `<timestamp> [applied] archive: <regular PR, last commit | last partial PR | parent branch after partial PRs>`
 
 ## Rules
 
@@ -193,3 +212,5 @@ Implement, verify, review, commit, and open a PR for the active spec — resumin
 - All outcomes are recorded in `spec.md` metadata and Decision Log.
 - On re-entry, always detect the current sub-stage and offer to resume from there.
 - Stage transitions and Decision Log format must follow `docs/state-machine.md`.
+- Always mark a finished spec Done and then Archived before it is merged: in the last commit of a regular PR once it is open, or once at the end of a partial PR series. Never skip it, and never archive afterwards on the development branch.
+- Classify PRs with `srsp pr-type`. Never offer partial PR choices for the development, production, or a release branch.

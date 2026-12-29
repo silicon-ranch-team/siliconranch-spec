@@ -83,9 +83,10 @@ The framework is designed to be used sequentially. Each command produces or refi
    - Prepares a PR description and creates the PR **only after** engineer confirmation.
    - Records commit hash and PR URL in `spec.md`.
 
-5. **`/srsp-archive`** — Mark the spec done, archive it, or cancel it.
+5. **`/srsp-archive`** — Mark the spec done and archive it, or cancel it.
    - Shows the final spec state.
-   - Options: **Done / Archive / Cancel**.
+   - Options: **Done and archive / Cancel**. A spec is finished only once it is archived.
+   - Runs on the PR branch before the PR is merged, so the merged code contains the finished spec. `srsp pre-merge` can enforce this in CI.
    - Updates `spec.md` metadata and Decision Log.
 
 6. **`/srsp-reopen`** — Reopen a done, archived, or cancelled spec.
@@ -149,7 +150,7 @@ Use these when you want finer control over a single artifact or step:
 /srsp-explore  # Clarify the spec
 /srsp-propose  # Finalize proposal/design/tasks
 /srsp-apply    # Implement, verify, review, commit, PR
-/srsp-archive  # Mark done/archive/cancel
+/srsp-archive  # Done and archive, or cancel
 /srsp-resume   # Resume from current stage at any time
 /srsp-switch   # Change active spec at any time
 ```
@@ -197,6 +198,8 @@ The framework ships as an npm package called `silicon-ranch-spec`.
 
 ### Install
 
+SRSP needs **Node 22 or newer**. On an older Node, `srsp` stops with a message that names the version you have.
+
 ```bash
 # Global install (recommended, especially on Windows)
 npm install -g silicon-ranch-spec
@@ -215,6 +218,9 @@ srsp start <spec-name>    # Create a new spec with stubs and set it active
 srsp status               # Show active spec and list all specs
 srsp switch <spec-name>   # Change the active spec
 srsp doctor               # Validate the active spec metadata and artifacts
+srsp report               # Health and traceability report for all specs
+srsp pre-merge            # Fail if a spec on this branch is not archived yet
+srsp pr-type <target>     # Say whether a PR into <target> is regular or partial
 srsp help                 # Show help
 ```
 
@@ -235,17 +241,21 @@ Releases follow [GitFlow](https://nvie.com/posts/a-successful-git-branching-mode
 4. Commit the version/changelog bump and push the release branch.
 5. Open a PR from `release/vX.Y.Z` to `main`.
    - The `Release Check` workflow validates the branch name, version, `CHANGELOG.md`, `package-lock.json`, and tests on every push/PR.
-6. After the PR is merged, the `Create Release Tag` workflow automatically creates and pushes the `vX.Y.Z` tag from the merge commit.
-7. GitHub Actions will publish `silicon-ranch-spec@X.Y.Z` to npm automatically.
+6. After the PR is merged, the `Release Tag` workflow creates and pushes the `vX.Y.Z` tag from the merge commit, then checks it.
+7. The `Release to npm` workflow publishes `silicon-ranch-spec@X.Y.Z` with npm provenance and creates a GitHub Release whose notes are the `## [X.Y.Z]` section of `CHANGELOG.md`.
+8. The `Back-merge` workflow opens a PR from `main` into `development`. Merge it with **Create a merge commit**, not rebase, so `development` keeps `main`'s history. Nothing is merged automatically.
 
-**Required secret:** Add an npm **automation token** named `NPM_TOKEN` in the repository's GitHub Actions secrets (`Settings → Secrets and variables → Actions`).
+**Required secrets** (`Settings → Secrets and variables → Actions`):
+
+- `NPM_TOKEN`: an npm **automation token**, used to publish.
+- `RELEASE_TOKEN`: a GitHub token that can push tags and open PRs. A tag or PR made with the default token does not start other workflows, so the release and the back-merge PR's checks would never run.
 
 ## Documentation
 
 Framework documentation is published to GitHub Pages via the `.github/workflows/docs.yml` workflow using [MkDocs Material](https://squidfunk.github.io/mkdocs-material/).
 
 - Docs workflow status: see the **Deploy docs to GitHub Pages** workflow in the Actions tab.
-- Published docs URL: `https://<org>.github.io/<repo>/` (configure after enabling GitHub Pages in the repository settings).
+- Published docs URL: https://silicon-ranch-team.github.io/siliconranch-spec/
 
 ## Engineer-Owned Actions
 

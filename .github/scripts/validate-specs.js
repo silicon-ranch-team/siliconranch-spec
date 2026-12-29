@@ -48,20 +48,25 @@ function validateSpec(filePath) {
   }
 }
 
-const files = findMarkdownFiles(SPECS_DIR);
-let errors = 0;
-for (const file of files) {
-  try {
-    if (path.basename(file) === 'spec.md') {
-      validateSpec(file);
-      console.log(`✓ ${file}`);
+function main(specsDir = SPECS_DIR) {
+  const files = findMarkdownFiles(specsDir);
+  let errors = 0;
+  for (const file of files) {
+    try {
+      if (path.basename(file) === 'spec.md') {
+        validateSpec(file);
+        console.log(`✓ ${file}`);
+      }
+    } catch (err) {
+      console.error(`✗ ${err.message}`);
+      errors++;
     }
-  } catch (err) {
-    console.error(`✗ ${err.message}`);
-    errors++;
   }
+  return errors;
 }
 
-if (errors > 0) {
-  process.exit(1);
+module.exports = { findMarkdownFiles, parseFrontmatter, validateSpec, REQUIRED_FIELDS, main };
+
+if (require.main === module) {
+  if (main() > 0) process.exit(1);
 }

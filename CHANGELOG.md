@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-28
+
+This is a minor version, not a patch, because SRSP now needs Node 22 or newer.
+
+### What changes for you
+- **SRSP needs Node 22 or newer.** Node 18 and 20 are no longer supported; on them, `srsp` stops with a message that names your version. Node 24 is tested too.
+- Every PR now runs the `PR Rules` checks:
+  - `watermark` fails when the PR description or one of its commits credits Claude as a co-author or with a "generated with" line;
+  - `naming` fails when the branch does not start with `feat/`, `feature/`, `fix/`, `chore/`, `ci/`, `docs/`, `refactor/`, `test/`, `release/`, or `hotfix/`, or the title is not `type(scope): summary`;
+  - `changelog` fails when a PR into `development` or `main` changes `src/`, `bin/`, or `.claude/skills/` without a line under `## [Unreleased]`. Add the `no-changelog` label when users see no change.
+- After a release, merge the back-merge PR (`main` into `development`) with **Create a merge commit**, not rebase.
+- `/srsp-apply` no longer adds a `Co-Authored-By` line to commit messages.
+- Finishing a spec is now always **Done, then Archived**, in one step and one commit. `/srsp-archive` offers `Done and archive` or `Cancel`; the separate `Done` and `Archive` choices are gone.
+- A spec left at Done, a spec archived without being Done first, or a cancelled spec moved to `archive/` now fails `srsp pre-merge`. Specs your branch does not touch are not checked, so existing projects keep working.
+- Cancelled specs stay in `.claude/specs/` and stay cancelled.
+- If you run `/srsp-archive` on `development`, `main`, or a release branch while the PR is still open, SRSP switches straight to the PR branch instead of asking.
+- Partial PRs into a parent branch are detected automatically. Name the last one's branch with a `-final` ending, or tell SRSP it is the last.
+
+### Added
+- `srsp pre-merge` fails when a spec changed on the current branch is still in progress, so specs are archived before their feature branch is merged. It also fails on specs that are Done but not archived, archived without a `[done]` entry first, or cancelled and moved to `archive/`.
+- `srsp pr-type <target> [--source <branch>] [--dev <branch>]` says whether a PR is regular or partial, and whether a partial PR is the last one (`-final` or `_final` source branch). It reads the development branch from `pr-target` in `.srsp-config.md`.
+- The `Validate PR` workflow runs `srsp pre-merge` on pull requests into `development`, `main`, and release branches (`release/vX.Y.Z`).
+- `docs/state-machine.md` defines Finished, Done, and Cancelled.
+- `Validate PR` runs on PRs into any branch, tests on Ubuntu, Windows, and macOS with Node 22 and 24, installs the packed package in an empty project, checks skill structure, lints workflows with actionlint, and shows test coverage in the run summary.
+- `PR Rules` workflow with the `watermark`, `naming`, and `changelog` checks.
+- `Back-merge` workflow: after a release merges into `main`, it opens a PR from `main` into `development`.
+- `Release to npm` publishes with npm provenance and creates a GitHub Release from the version's `CHANGELOG.md` section.
+- Weekly `srsp report` in the run summary (`Weekly Spec Report` workflow), and Dependabot for GitHub Actions and npm.
+- `docs/cli.md` explains which checks to make required in GitHub branch protection.
+- About 290 new tests: every CLI command, the command helpers, the `.github/scripts/` checks, the workflows, and the skills.
+
+### Changed
+- `/srsp-apply` always marks the spec Done and Archived before the merge, with no option to skip it: as the last commit of a regular PR once it is open, or once at the end of a partial PR series (the last partial PR, or a last commit on the parent branch). It logs every partial PR link and a `final partial PR` entry.
+- A regular PR targets the development, production, or a release branch; any other target is a partial PR into a parent branch, including `hotfix/<name>` and `release/<name>`.
+- `/srsp-archive` never commits on `development`, `main`, or a release branch. With an open PR it switches to the PR branch (fetching it if needed); with a merged PR it offers a `chore/archive-<spec-name>` cleanup branch. It provides a commit message for the spec change; the engineer commits and pushes by default.
+- `/srsp-pr` uses `srsp pr-type` to remind the engineer when to finish the spec.
+- State machine: `done -> archived` replaces `applied -> archived`, and `pr-created -> implementing` is allowed after a partial PR with more parts to come.
+- `package.json` `engines.node` is `>=22`, `main` points to `src/cli.js` (so `require('silicon-ranch-spec')` works), and it has a `repository` field.
+- `tag-create.yml` and `tag-enforce.yml` are replaced by one `Release Tag` workflow; the logic is in `.github/scripts/release-tag.js`. Tag behavior is unchanged.
+- The docs build in strict mode, so a broken link fails the build, and `site_url` points to the real GitHub Pages address.
+- `srsp start` no longer writes a `spec:` line into the per-spec `.srsp-config.md`.
+- `/srsp-propose` Skip sets the stage to `proposal-approved` and logs the skip; `proposal-skipped` was never a valid stage.
+
+### Fixed
+- `srsp doctor` now says "No active spec" when `active-spec.txt` is empty, for example after archiving.
+
 ## [0.2.3] - 2026-07-31
 
 ### Added

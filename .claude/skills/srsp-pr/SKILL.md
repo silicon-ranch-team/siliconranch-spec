@@ -113,6 +113,10 @@ Create a pull request for the active spec. This is an engineer-triggered action 
    - Append: `<timestamp> [pr-created] PR opened: <url>`
 
 7. **Confirm to the engineer.**
+   - Show the PR URL.
+   - Run `srsp pr-type <target> --source <current-branch>` and remind the engineer:
+     - `regular` — mark the spec Done and archive it now with `/srsp-archive`, as the last commit on this branch, and push it before merging. The `srsp pre-merge` check fails until then.
+     - `partial` — finish the spec only at the last partial PR (a source branch ending in `-final` or `_final` is last), or on the parent branch after all partial PRs are merged. Log this PR's link in the Decision Log.
 
 ## Rules
 
