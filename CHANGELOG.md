@@ -7,7 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-Planned as 0.3.0, because SRSP now needs Node 22 or newer.
+## [0.3.0] - 2026-12-28
+
+This is a minor version, not a patch, because SRSP now needs Node 22 or newer.
 
 ### What changes for you
 - **SRSP needs Node 22 or newer.** Node 18 and 20 are no longer supported; on them, `srsp` stops with a message that names your version. Node 24 is tested too.
