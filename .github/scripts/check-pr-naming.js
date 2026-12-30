@@ -1,7 +1,8 @@
 // Branch and PR title rule (FR5).
 const BRANCH_PREFIXES = ['feat/', 'feature/', 'fix/', 'chore/', 'ci/', 'docs/', 'refactor/', 'test/', 'release/', 'hotfix/'];
-// Allowed without a prefix: the back-merge PR (main -> development) and Dependabot PRs.
-const BRANCH_EXCEPTIONS = [/^main$/, /^dependabot\//];
+// Allowed without a prefix: the back-merge PR (main -> development), Dependabot PRs,
+// and patch-<number>, the name GitHub gives a branch made with "Edit this page".
+const BRANCH_EXCEPTIONS = [/^main$/, /^dependabot\//, /^patch-\d+$/];
 const TITLE_TYPES = ['feat', 'fix', 'chore', 'ci', 'docs', 'refactor', 'test', 'release', 'hotfix', 'perf', 'build', 'revert'];
 const TITLE_RE = new RegExp(`^(${TITLE_TYPES.join('|')})(\\([a-z0-9._/-]+\\))?!?: .+`);
 

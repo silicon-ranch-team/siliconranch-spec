@@ -49,7 +49,7 @@ The root `package.json` gets 3 scripts and no dependencies: `docs:start`, `docs:
 Explicit list, same order and labels as the `mkdocs.yml` nav: Home (`index`), Tutorial, Framework Guide, State Machine, Maturity Model, Drift Detection, Traceability, Reopening Specs, Spec Reports, CLI. Then a `link` item "Release Notes" -> `/release-notes/`. The 0.3.0 versioned sidebar has the same entries.
 
 ### Versions (FR6, FR7)
-- 0.3.0 snapshot: the 10 files come from `git show v0.3.0:docs/<file>`, so the 0.3.0 version is exactly the released docs. They are written to `website/versioned_docs/version-0.3.0/`, and `versions.json` is `["0.3.0"]`. Mermaid diagrams and content fixes (FR15, FR20) change only `docs/` (Next).
+- 0.3.0 snapshot: the 10 files come from `git show v0.3.0:docs/<file>`, so the 0.3.0 version is the released docs. Only the lines that called SRSP customizable (index.md line 3; spec-driven-framework.md line 3, the config line, and the Customization section) are replaced with the Next wording. The test compares the copy to the tag after applying exactly those replacements. They are written to `website/versioned_docs/version-0.3.0/`, and `versions.json` is `["0.3.0"]`. Mermaid diagrams and content fixes (FR15, FR20) change only `docs/` (Next).
 - Each release from now on: on the release branch, `npm run docs:version X.Y.Z` (Docusaurus `docs:version`) snapshots `docs/` and the sidebar. `validate-release.js` gets `hasDocsVersion(versions, version)` and fails when `website/versions.json` does not list the `package.json` version. That makes `Release Check` fail if the step is forgotten. README and AGENTS release steps add the command.
 - "Last updated" on the 0.3.0 pages shows the date the snapshot file was added (git history of the copy). Accepted.
 
@@ -72,6 +72,9 @@ Mermaid diagrams use the same colors through `themeVariables` (orange nodes, tea
 
 ### Logo, favicon, social card (FR19)
 Concept for approval: a rounded orange square (`#FDBA74`) holding a black spec page with a folded corner. On the page are three short lines, teal, purple and black, and a black check mark. Next to it in the navbar: "SRSP" in black. The same mark, simplified, is the favicon. The social card is 1200×630: the logo, "Silicon Ranch Spec Driven Development", and the tagline, on the orange tint. It is drawn as SVG and rendered to PNG once with `scripts/render-social-card.js` (`@resvg/resvg-js`, a website dev dependency). The PNG is committed.
+
+### Typo fixes from readers (FR23)
+README and `docs/spec-driven-framework.md` get a "Fix a typo in the docs" section. `check-pr-naming.js` adds `/^patch-\d+$/` to `BRANCH_EXCEPTIONS` (GitHub's automatic branch name for web edits). The title rule does not change.
 
 ### Languages (FR22)
 `npm run write-translations -- --locale <l>` creates `i18n/<l>/code.json`, `docusaurus-theme-classic/navbar.json` and `footer.json`, and `docusaurus-plugin-content-docs/current.json` and `version-0.3.0.json` (sidebar labels and version label). This spec translates those files (menus, sidebar labels, footer, tagline). Docusaurus ships its own translations for built-in theme text (search, "Edit this page", banners) in es, pt-BR and ko. Docs pages are not translated, so Docusaurus falls back to the English page. The follow-up spec `docs-translations` adds `i18n/<l>/docusaurus-plugin-content-docs/current/*.md`.
@@ -152,27 +155,28 @@ Read the 10 Next pages against SRSP 0.3.0: the CHANGELOG 0.3.0 section, the skil
 ## Implementation TODOs
 - [x] TODO-1: Scaffold `website/` (Docusaurus 3, classic preset, blog off, `private: true`, engines `>=22`), root `docs:*` scripts, `.gitignore` entries ← FR1
 - [x] TODO-2: Config: `path: '../docs'`, `routeBasePath: '/'`, `markdown.format: 'detect'`, comment-stripping preprocessor ← FR2
-- [ ] TODO-3: `sidebars.js` with the 10 pages in nav order plus the Release Notes link ← FR3, FR14
+- [x] TODO-3: `sidebars.js` with the 10 pages in nav order plus the Release Notes link ← FR3, FR14
 - [x] TODO-4: Broken-link settings (`throw` x3) ← FR4
 - [x] TODO-5: `url`, `baseUrl`, `trailingSlash: true`; home page = `docs/index.md` at `/` ← FR5
-- [ ] TODO-6: 0.3.0 snapshot from tag `v0.3.0` (`versioned_docs`, `versioned_sidebars`, `versions.json`), `lastVersion`, Next label/path/banner ← FR6
-- [ ] TODO-7: `hasDocsVersion` in `validate-release.js`; `docs:version` script; README and AGENTS release steps ← FR7
-- [ ] TODO-8: `custom.css` light and dark palettes (table above), color-mode toggle, Mermaid theme colors ← FR8
+- [x] TODO-6: 0.3.0 snapshot from tag `v0.3.0` (`versioned_docs`, `versioned_sidebars`, `versions.json`), `lastVersion`, Next label/path/banner ← FR6
+- [x] TODO-7: `hasDocsVersion` in `validate-release.js`; `docs:version` script; README and AGENTS release steps ← FR7
+- [x] TODO-8: `custom.css` light and dark palettes (table above), color-mode toggle, Mermaid theme colors ← FR8
 - [x] TODO-9: `docs.yml` on `main` + `development`, Node build, `fetch-depth: 0`, no Python ← FR9, FR21
 - [ ] TODO-10: `checks` job: install, build, check, upload `docs-site` (7 days) ← FR9, FR18
 - [x] TODO-11: Delete `mkdocs.yml`; update README, AGENTS, CHANGELOG ← FR10
 - [ ] TODO-12: `tests/docs-site.test.js`; update workflow and repo-files tests; remove the `mkdocs.yml` test ← FR11
 - [x] TODO-13: Dependabot `/website` entry with the `docusaurus` group ← FR12
 - [ ] TODO-14: Local search plugin (versions + 4 languages) ← FR13
-- [ ] TODO-15: `copy-changelog.js` (prebuild/prestart) and the Release Notes navbar/footer links ← FR14
+- [x] TODO-15: `copy-changelog.js` (prebuild/prestart) and the Release Notes navbar/footer links ← FR14
 - [ ] TODO-16: Mermaid theme; rewrite the stage flows in 3 Next pages; Expanded view as 2 diagrams with loops, outputs, gates, cancel and reopen ← FR15
 - [ ] TODO-17: `tests/cli-docs.test.js` ← FR16
 - [ ] TODO-18: `check-external-links.js` + `links.yml` + tests ← FR17
 - [ ] TODO-19: Docs site section in `docs/cli.md` (artifact preview, link check) ← FR18, FR17
-- [ ] TODO-20: Logo, favicon, social card (SVG, rendered PNG) after the engineer approves the concept ← FR19
+- [x] TODO-20: Logo, favicon, social card (SVG, rendered PNG) after the engineer approves the concept ← FR19
 - [ ] TODO-21: Content check of the 10 Next pages; fix outdated text ← FR20
-- [ ] TODO-22: `showLastUpdateTime` and the version-aware `editUrl` ← FR21
+- [x] TODO-22: `showLastUpdateTime` and the version-aware `editUrl` ← FR21
 - [ ] TODO-23: i18n config (en, es, pt-BR at `/pt/`, ko), `write-translations`, translate site text ← FR22
+- [x] TODO-25: "Fix a typo in the docs" section in README and the Framework Guide; `patch-<number>` exception in `check-pr-naming.js` ← FR23
 - [ ] TODO-24: `website/scripts/check-build.js` post-build checks ← FR2, 3, 5, 6, 13, 14, 15, 19, 21, 22
 
 ## Testing Strategy
@@ -203,4 +207,5 @@ The root `npm test` (`node:test`) must run without `website/node_modules`. It re
 
 ## Refinement Notes
 <!-- appended during refinement -->
+- 2026-12-30 group 2: palette approved; 0.3.0 copy keeps the release except the customizable wording; FR23 added (TODO-25).
 - 2026-12-29 review of group 1: FR15 expanded. The Expanded view becomes a lifecycle diagram and an `/srsp-apply` diagram, showing cycles, outputs, gates, cancel and reopen.

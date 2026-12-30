@@ -68,7 +68,7 @@ website/                          # Docusaurus docs site; builds docs/ (own pack
 1. Branch from `development`.
 2. Make changes, run `npm test`, and run `srsp doctor` if SRSP behavior changed.
 3. Open a PR to `development` and use **Rebase and merge**.
-4. After merge, prepare a release branch from `development`.
+4. After merge, prepare a release branch from `development`: bump the version, add the `CHANGELOG.md` section and run `npm run docs:version X.Y.Z` (the newest docs version becomes the site's default).
 5. Open the release PR to `main` and use **Create a merge commit**.
 6. The `Release Tag` workflow pushes the tag; `Release to npm` publishes it with provenance and creates the GitHub Release.
 7. The `Back-merge` workflow opens a PR from `main` into `development`; merge it with **Create a merge commit**.

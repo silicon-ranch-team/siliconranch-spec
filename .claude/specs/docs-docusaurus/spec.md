@@ -13,13 +13,13 @@ reopened-count: 0
 reopened-reason: ""
 reopened-ticket-url: ""
 created-at: 2026-12-29T07:12:12Z
-stage-changed-at: 2026-12-29T23:40:00Z
+stage-changed-at: 2026-12-30T01:20:00Z
 created: 2026-12-29
-updated: 2026-12-29T23:40:00Z
-last-run: 2026-12-29T22:23:26Z
-test-result: passed (387/387)
-commit-hash: ""
-pr-url: ""
+updated: 2026-12-30T01:20:00Z
+last-run: 2026-12-30T01:10:00Z
+test-result: passed (432/432)
+commit-hash: c124113
+pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/42
 base-branch: development
 ticket-url: ""
 trace:
@@ -105,3 +105,19 @@ Plan agreed on 2026-12-28:
 - 2026-12-29T23:20:00Z [verified] engineer approved: .claude/CLAUDE.md now says SRSP is used as it comes (Project Description and Additional Information reworded); wording test also covers CLAUDE.md and the old phrases; tests 387/387 passed
 - 2026-12-29T23:35:00Z [verified] engineer correction: GitHub issues/PRs are only for asking for features or changes in SRSP itself (or reporting problems), not how teams change their own projects. Reworded README, docs/spec-driven-framework.md (section "Requesting features or changes to SRSP"), AGENTS.md, CLAUDE.md; tests 387/387, site build and check-build 16/16 passed
 - 2026-12-29T23:40:00Z [review-approved] engineer review approved: group 1 ready to commit
+- 2026-12-29T23:50:00Z [committed] commit created: c124113
+- 2026-12-29T23:52:00Z [pr-created] partial PR 1 opened: https://github.com/silicon-ranch-team/siliconranch-spec/pull/42
+- 2026-12-29T23:55:00Z [implementing] partial PR 1 kept open, more to come: archive at the last partial PR
+- 2026-12-30T00:20:00Z [implementing] engineer approved the color palette (design Theme table)
+- 2026-12-30T00:20:00Z [implementing] engineer decision: the 0.3.0 copy keeps the released docs except the customizable wording, which uses the Next text (option A)
+- 2026-12-30T00:20:00Z [implementing] proposal refined: FR23 added (typo PRs from "Edit this page"; patch-<number> branches allowed by the naming rule); TODO-25, Task-28, Verify-24
+- 2026-12-30T01:00:00Z [implementing] task complete: Task-13 0.3.0 copy from tag v0.3.0 with the customizable wording fixed (website/scripts/v0.3.0-wording.js), Next under /next/ with the unreleased banner, version-aware editUrl
+- 2026-12-30T01:00:00Z [implementing] task complete: Task-14 hasDocsVersion and validateDocsVersion in validate-release.js; docs:version script; README and AGENTS release steps (newest version in versions.json is the default, so no lastVersion edit)
+- 2026-12-30T01:00:00Z [implementing] task complete: Task-15 copy-changelog.js (prestart/prebuild), Release Notes page, top bar, sidebar and footer links
+- 2026-12-30T01:00:00Z [implementing] task complete: Task-16 custom.css approved palette, light/dark toggle; active sidebar text #a24b08 so it meets 4.5:1 on the surface color
+- 2026-12-30T01:00:00Z [implementing] task complete: Task-17 logo.svg, favicon.svg, social-card.png (rendered with @resvg/resvg-js); the page is cream with a black outline so the black line shows; waiting for engineer approval of the drawn logo
+- 2026-12-30T01:00:00Z [implementing] task complete: Task-18 tests (versions, snapshot vs tag, contrast, release notes, logo) and check-build.js checks for both versions
+- 2026-12-30T01:00:00Z [implementing] task complete: Task-28 "Fix a typo in the docs" section in README and the Framework Guide; patch-<number> branch exception and tests
+- 2026-12-30T01:10:00Z [verified] tests run: npm test 432/432 passed; site build passed; check-build.js all passed except "0.3.0 Last updated", which needs the versioned files committed (date comes from git)
+- 2026-12-30T01:20:00Z [review-approved] engineer approved the drawn logo (FR19 concept)
+- 2026-12-30T01:20:00Z [review-approved] engineer review approved: group 2 ready to commit

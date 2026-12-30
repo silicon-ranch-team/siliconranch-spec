@@ -5,11 +5,14 @@
   "description": "Documentation site for silicon-ranch-spec, built with Docusaurus. Not published to npm.",
   "scripts": {
     "docusaurus": "docusaurus",
+    "prestart": "node scripts/copy-changelog.js",
     "start": "docusaurus start",
+    "prebuild": "node scripts/copy-changelog.js",
     "build": "docusaurus build",
     "serve": "docusaurus serve",
     "clear": "docusaurus clear",
-    "write-translations": "docusaurus write-translations"
+    "write-translations": "docusaurus write-translations",
+    "render-social-card": "node scripts/render-social-card.js"
   },
   "engines": {
     "node": ">=22"
@@ -22,5 +25,8 @@
     "prism-react-renderer": "^2.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2"
   }
 }

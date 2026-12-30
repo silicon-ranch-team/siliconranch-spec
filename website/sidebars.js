@@ -13,5 +13,6 @@ module.exports = {
     { type: 'doc', id: 'reopen', label: 'Reopening Specs' },
     { type: 'doc', id: 'report', label: 'Spec Reports' },
     { type: 'doc', id: 'cli', label: 'CLI' },
+    { type: 'link', label: 'Release Notes', href: '/release-notes/' },
   ],
 };
