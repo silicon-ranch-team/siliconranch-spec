@@ -1,5 +1,127 @@
-/* Theme colors for the SRSP docs site. The full palette (light orange with
-   teal-green and purple accents) is added in group 2 of docs-docusaurus. */
+/* Theme colors for the SRSP docs site (spec docs-docusaurus FR8, approved palette).
+   Mostly light orange, with teal-green and purple accents and black text.
+   Light mode is the default; the toggle in the top bar switches to dark mode.
+   tests/docs-site.test.js reads the --srsp-* and --ifm-* values below and checks
+   that text meets WCAG AA contrast (4.5:1) in both modes. */
+
 :root {
+  /* Palette */
+  --srsp-bg: #fff7ed;
+  --srsp-bar: #fdba74;
+  --srsp-text: #111111;
+  --srsp-teal-bg: #99f6e4;
+  --srsp-teal-text: #0f766e;
+  --srsp-purple-bg: #ddd6fe;
+  --srsp-purple-text: #6d28d9;
+  --srsp-surface: #ffedd5;
+  /* Active sidebar item text: a darker orange, readable on the surface color. */
+  --srsp-active: #a24b08;
+
+  /* Links and active sidebar item */
   --ifm-color-primary: #b45309;
+  --ifm-color-primary-dark: #a24b08;
+  --ifm-color-primary-darker: #994708;
+  --ifm-color-primary-darkest: #7e3a06;
+  --ifm-color-primary-light: #c65b0a;
+  --ifm-color-primary-lighter: #cf5f0a;
+  --ifm-color-primary-lightest: #ea6c0c;
+
+  --ifm-background-color: var(--srsp-bg);
+  --ifm-background-surface-color: var(--srsp-bg);
+  --ifm-font-color-base: var(--srsp-text);
+  --ifm-heading-color: var(--srsp-text);
+  --ifm-navbar-background-color: var(--srsp-bar);
+  --ifm-navbar-link-color: var(--srsp-text);
+  --ifm-navbar-link-hover-color: var(--srsp-purple-text);
+  --ifm-footer-background-color: var(--srsp-bar);
+  --ifm-footer-color: var(--srsp-text);
+  --ifm-footer-link-color: var(--srsp-text);
+  --ifm-footer-title-color: var(--srsp-text);
+  --ifm-dropdown-background-color: var(--srsp-purple-bg);
+  --ifm-dropdown-link-color: var(--srsp-text);
+  --ifm-menu-color-active: var(--srsp-active);
+  --ifm-menu-color-background-active: var(--srsp-surface);
+  --ifm-menu-color-background-hover: var(--srsp-surface);
+  --ifm-code-background: var(--srsp-teal-bg);
+  --ifm-toc-border-color: #fed7aa;
+  --ifm-hr-background-color: #fed7aa;
+  --ifm-table-stripe-background: var(--srsp-surface);
+  --docusaurus-highlighted-code-line-bg: rgba(15, 118, 110, 0.15);
+}
+
+[data-theme='dark'] {
+  --srsp-bg: #0b0b0f;
+  --srsp-bar: #1a1410;
+  --srsp-text: #f5f5f5;
+  --srsp-teal-bg: #134e4a;
+  --srsp-teal-text: #5eead4;
+  --srsp-purple-bg: #2e1065;
+  --srsp-purple-text: #c4b5fd;
+  --srsp-surface: #1a1410;
+  --srsp-active: #fdba74;
+
+  --ifm-color-primary: #fdba74;
+  --ifm-color-primary-dark: #fca850;
+  --ifm-color-primary-darker: #fc9f3d;
+  --ifm-color-primary-darkest: #fb8407;
+  --ifm-color-primary-light: #fecc98;
+  --ifm-color-primary-lighter: #fed5ab;
+  --ifm-color-primary-lightest: #fff0e1;
+
+  --ifm-navbar-link-hover-color: var(--srsp-purple-text);
+  --ifm-toc-border-color: #3a2a1c;
+  --ifm-hr-background-color: #3a2a1c;
+  --docusaurus-highlighted-code-line-bg: rgba(94, 234, 212, 0.15);
+}
+
+/* Inline code: teal background, dark teal text. */
+code {
+  color: var(--srsp-teal-text);
+  border: none;
+}
+
+/* Code blocks keep their own theme colors. */
+pre code {
+  color: inherit;
+}
+
+[data-theme='light'] code {
+  color: #134e4a;
+}
+
+/* Tip boxes: teal. */
+.alert--success {
+  --ifm-alert-background-color: var(--srsp-teal-bg);
+  --ifm-alert-border-color: var(--srsp-teal-text);
+  --ifm-alert-foreground-color: var(--srsp-text);
+}
+
+/* Version banner ("This is unreleased documentation"): purple. */
+.theme-doc-version-banner {
+  --ifm-alert-background-color: var(--srsp-purple-bg);
+  --ifm-alert-border-color: var(--srsp-purple-text);
+  --ifm-alert-foreground-color: var(--srsp-text);
+}
+
+/* Version dropdown button in the top bar: purple. */
+.navbar__item.dropdown > .navbar__link {
+  background: var(--srsp-purple-bg);
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+
+.dropdown__link--active {
+  background: var(--srsp-surface);
+  color: var(--srsp-purple-text);
+}
+
+/* Navbar title in black, bold. */
+.navbar__title {
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* Hover on sidebar links: purple text. */
+.menu__link:hover {
+  color: var(--srsp-purple-text);
 }

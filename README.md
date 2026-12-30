@@ -238,12 +238,13 @@ Releases follow [GitFlow](https://nvie.com/posts/a-successful-git-branching-mode
    ```
 2. Bump the version in `package.json` according to [Semantic Versioning](https://semver.org/).
 3. Update `CHANGELOG.md` with a `## [X.Y.Z]` release section.
-4. Commit the version/changelog bump and push the release branch.
-5. Open a PR from `release/vX.Y.Z` to `main`.
-   - The `Release Check` workflow validates the branch name, version, `CHANGELOG.md`, `package-lock.json`, and tests on every push/PR.
-6. After the PR is merged, the `Release Tag` workflow creates and pushes the `vX.Y.Z` tag from the merge commit, then checks it.
-7. The `Release to npm` workflow publishes `silicon-ranch-spec@X.Y.Z` with npm provenance and creates a GitHub Release whose notes are the `## [X.Y.Z]` section of `CHANGELOG.md`.
-8. The `Back-merge` workflow opens a PR from `main` into `development`. Merge it with **Create a merge commit**, not rebase, so `development` keeps `main`'s history. Nothing is merged automatically.
+4. Add the docs version: `npm run docs:version X.Y.Z`. It copies `docs/` into `website/versioned_docs/version-X.Y.Z/` and adds `X.Y.Z` to `website/versions.json`, so the docs site shows X.Y.Z in its version dropdown. The newest version in that file is the site's default version.
+5. Commit the version, changelog and docs version, and push the release branch.
+6. Open a PR from `release/vX.Y.Z` to `main`.
+   - The `Release Check` workflow validates the branch name, version, `CHANGELOG.md`, the docs version in `website/versions.json`, `package-lock.json`, and tests on every push/PR.
+7. After the PR is merged, the `Release Tag` workflow creates and pushes the `vX.Y.Z` tag from the merge commit, then checks it.
+8. The `Release to npm` workflow publishes `silicon-ranch-spec@X.Y.Z` with npm provenance and creates a GitHub Release whose notes are the `## [X.Y.Z]` section of `CHANGELOG.md`.
+9. The `Back-merge` workflow opens a PR from `main` into `development`. Merge it with **Create a merge commit**, not rebase, so `development` keeps `main`'s history. Nothing is merged automatically.
 
 **Required secrets** (`Settings → Secrets and variables → Actions`):
 
@@ -271,6 +272,15 @@ The following actions are never automatic and always require explicit engineer a
 - Committing changes
 - Creating a pull request
 - Archiving, deleting, or cancelling a spec
+
+## Fix a typo in the docs
+
+Anyone can fix a typo or a small mistake in these docs with a pull request:
+
+1. Open the page on the [docs site](https://silicon-ranch-team.github.io/siliconranch-spec/next/) and click **Edit this page** at the bottom. Fix the Next version of the page: it is the one that becomes the next release.
+2. Make the change on GitHub, then click **Propose changes** and **Create pull request**. GitHub makes a copy of the repository for you and names the branch `patch-1`, which is allowed.
+3. Title the pull request `docs: <what you fixed>`, for example `docs: fix typo in cli.md`.
+4. A maintainer starts the checks for your first pull request, reviews it and merges it.
 
 ## Requesting features or changes to SRSP
 

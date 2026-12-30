@@ -7,7 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- The docs site has a version dropdown: 0.3.0 (the default) and Next (unreleased docs from `development`, under `/next/`).
+- A Release Notes page built from `CHANGELOG.md`, linked from the top bar, the sidebar and the footer.
+- A new look: light orange with teal-green and purple accents, a light/dark toggle, an SRSP logo, a browser tab icon, and an image for shared links.
+- A "Fix a typo in the docs" section: anyone can fix a page with **Edit this page** and a pull request.
+- Release step `npm run docs:version X.Y.Z`; `Release Check` fails if `website/versions.json` does not list the release version.
+
 ### Changed
+- The PR naming check accepts `patch-<number>` branches, the name GitHub gives a branch made with **Edit this page**.
 - The documentation site is built with Docusaurus instead of MkDocs, from the same `docs/` pages, at the same address and page paths. It lives in `website/` with its own `package.json`, so the `silicon-ranch-spec` package gains no dependencies. Preview it with `npm run docs:start`.
 - CI builds the docs site with Node on every PR and saves it as a `docs-site` download; Python is no longer needed. Broken links still fail the build.
 - The docs site is also published from `development`.

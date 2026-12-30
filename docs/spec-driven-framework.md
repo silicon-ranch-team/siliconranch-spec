@@ -365,6 +365,15 @@ Open this project in Claude Code and run:
 /srsp-archive  # Done and archive, or cancel
 ```
 
+## Fix a typo in the docs
+
+Anyone can fix a typo or a small mistake in these docs with a pull request:
+
+1. Open the page on the [docs site](https://silicon-ranch-team.github.io/siliconranch-spec/next/) and click **Edit this page** at the bottom. Fix the Next version of the page: it is the one that becomes the next release.
+2. Make the change on GitHub, then click **Propose changes** and **Create pull request**. GitHub makes a copy of the repository for you and names the branch `patch-1`, which is allowed.
+3. Title the pull request `docs: <what you fixed>`, for example `docs: fix typo in cli.md`.
+4. A maintainer starts the checks for your first pull request, reviews it and merges it.
+
 ## Requesting features or changes to SRSP
 
 SRSP is used as it comes: you build your software projects, add features and make any change by following its spec-driven cycle. SRSP itself is maintained in its own repository. To ask for a new feature or a change in SRSP, or to report a problem with it, open an issue or a pull request in the [SRSP repository on GitHub](https://github.com/silicon-ranch-team/siliconranch-spec/issues).

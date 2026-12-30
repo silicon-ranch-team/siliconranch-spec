@@ -127,3 +127,27 @@ describe('changelogSection (FR8)', () => {
     assert.match(missing.stderr, /no "## \[9\.9\.9\]" section/);
   });
 });
+
+describe('hasDocsVersion (docs-docusaurus FR7)', () => {
+  const { hasDocsVersion } = require('../../.github/scripts/validate-release');
+
+  it('is true when versions.json lists the version', () => {
+    assert.strictEqual(hasDocsVersion('["0.4.0", "0.3.0"]', '0.3.0'), true);
+  });
+
+  it('is false when the version is missing', () => {
+    assert.strictEqual(hasDocsVersion('["0.3.0"]', '0.4.0'), false);
+  });
+
+  it('is false for invalid JSON, an empty file, or a non-array', () => {
+    assert.strictEqual(hasDocsVersion('not json', '0.3.0'), false);
+    assert.strictEqual(hasDocsVersion('', '0.3.0'), false);
+    assert.strictEqual(hasDocsVersion('{"0.3.0": true}', '0.3.0'), false);
+  });
+
+  it('passes for this repo: website/versions.json lists the package.json version', () => {
+    const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8')).version;
+    const versions = fs.readFileSync(path.join(ROOT, 'website', 'versions.json'), 'utf-8');
+    assert.strictEqual(hasDocsVersion(versions, version), true);
+  });
+});

@@ -11,9 +11,11 @@ function stripHtmlComments({ fileContent }) {
   return fileContent.replace(/<!--[\s\S]*?-->/g, '');
 }
 
-// "Edit this page" opens the page's file on GitHub, on the development branch.
-function editUrl({ docPath }) {
-  return `${REPO}/blob/development/docs/${docPath}`;
+// "Edit this page" opens the page's file on GitHub, on the development branch:
+// docs/ for Next, the versioned copy for a released version (FR21).
+function editUrl({ version, docPath }) {
+  const dir = version === 'current' ? 'docs' : `website/versioned_docs/version-${version}`;
+  return `${REPO}/blob/development/${dir}/${docPath}`;
 }
 
 module.exports = {
@@ -46,6 +48,11 @@ module.exports = {
           sidebarPath: './sidebars.js',
           showLastUpdateTime: true,
           editUrl,
+          // The newest version in versions.json is the default; Next is the
+          // unreleased docs from development, under /next/ (FR6).
+          versions: {
+            current: { label: 'Next', path: 'next', banner: 'unreleased' },
+          },
         },
         blog: false,
         theme: {
@@ -55,11 +62,22 @@ module.exports = {
     ],
   ],
 
+  favicon: 'img/favicon.svg',
+
   themeConfig: {
+    image: 'img/social-card.png',
+    colorMode: {
+      defaultMode: 'light',
+      disableSwitch: false,
+      respectPrefersColorScheme: false,
+    },
     navbar: {
       title: 'SRSP',
+      logo: { alt: 'SRSP logo', src: 'img/logo.svg' },
       items: [
         { type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
+        { to: '/release-notes/', label: 'Release Notes', position: 'left' },
+        { type: 'docsVersionDropdown', position: 'right' },
         { href: REPO, label: 'GitHub', position: 'right' },
       ],
     },
@@ -71,6 +89,7 @@ module.exports = {
           items: [
             { label: 'GitHub', href: REPO },
             { label: 'npm', href: 'https://www.npmjs.com/package/silicon-ranch-spec' },
+            { label: 'Release Notes', to: '/release-notes/' },
           ],
         },
       ],

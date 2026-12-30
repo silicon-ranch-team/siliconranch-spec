@@ -42,6 +42,16 @@ function hasChangelogEntry(changelog, version) {
   return changelog.includes(`## [${version}]`);
 }
 
+// True when website/versions.json (a JSON array of version names) lists the version.
+function hasDocsVersion(versionsJsonText, version) {
+  try {
+    const versions = JSON.parse(versionsJsonText);
+    return Array.isArray(versions) && versions.includes(version);
+  } catch {
+    return false;
+  }
+}
+
 function getBranchVersion() {
   return branchVersion(process.env.GITHUB_REF_NAME);
 }
@@ -65,6 +75,15 @@ function validateChangelog(version) {
     fail(`CHANGELOG.md does not contain an entry for version ${version}`);
   }
   ok(`CHANGELOG.md contains entry for ${version}`);
+}
+
+function validateDocsVersion(version) {
+  const file = 'website/versions.json';
+  const text = fs.existsSync(path.join(REPO_ROOT, file)) ? readFile(file) : '';
+  if (!hasDocsVersion(text, version)) {
+    fail(`${file} does not list ${version}. Fix: run npm run docs:version ${version} on the release branch and commit website/`);
+  }
+  ok(`${file} lists docs version ${version}`);
 }
 
 function validateLockfile() {
@@ -110,6 +129,7 @@ function main() {
 
   validateBranchVersion(version);
   validateChangelog(version);
+  validateDocsVersion(version);
   validateLockfile();
   if (!skipTagAvailable) {
     validateTagAvailable(version);
@@ -123,7 +143,7 @@ function main() {
   console.log('\n✅ Release validation passed');
 }
 
-module.exports = { isSemver, branchVersion, hasChangelogEntry };
+module.exports = { isSemver, branchVersion, hasChangelogEntry, hasDocsVersion };
 
 if (require.main === module) {
   main();

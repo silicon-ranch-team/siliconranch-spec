@@ -97,10 +97,10 @@ describe('checkBranch (FR5)', () => {
   for (const prefix of BRANCH_PREFIXES) {
     it(`allows ${prefix}<name>`, () => assert.deepStrictEqual(checkBranch(`${prefix}thing`), []));
   }
-  for (const name of ['main', 'dependabot/npm_and_yarn/js-yaml-5.3.0']) {
+  for (const name of ['main', 'dependabot/npm_and_yarn/js-yaml-5.3.0', 'patch-1', 'patch-12']) {
     it(`allows ${name}`, () => assert.deepStrictEqual(checkBranch(name), []));
   }
-  for (const name of ['my-stuff', 'feat/', 'Feature/x', 'development', 'features/x', '']) {
+  for (const name of ['my-stuff', 'feat/', 'Feature/x', 'development', 'features/x', '', 'patch-x', 'patch-', 'patch-1-x']) {
     it(`rejects ${JSON.stringify(name)} with a message naming the rule`, () => {
       const errors = checkBranch(name);
       assert.strictEqual(errors.length, 1);

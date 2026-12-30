@@ -14,6 +14,11 @@ const WEBSITE = path.join(ROOT, 'website');
 const config = require('../website/docusaurus.config.js');
 const sidebars = require('../website/sidebars.js');
 const { SIDEBAR } = require('../website/scripts/check-build.js');
+const { applyWording } = require('../website/scripts/v0.3.0-wording.js');
+const { toReleaseNotesPage } = require('../website/scripts/copy-changelog.js');
+const versionedSidebars = require('../website/versioned_sidebars/version-0.3.0-sidebars.json');
+
+const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf-8');
 
 const classic = config.presets.find(([name]) => name === 'classic')[1];
 const docsOptions = classic.docs;
@@ -40,6 +45,7 @@ describe('docs site package (FR1, NFR1)', () => {
   it('has root scripts to preview and build the docs', () => {
     assert.strictEqual(root.scripts['docs:start'], 'npm --prefix website run start');
     assert.strictEqual(root.scripts['docs:build'], 'npm --prefix website run build');
+    assert.strictEqual(root.scripts['docs:version'], 'npm --prefix website run docusaurus -- docs:version');
   });
 
   it('keeps build output out of git', () => {
@@ -100,6 +106,16 @@ describe('docs site sidebar (FR3)', () => {
     }
   });
 
+  it('ends with a Release Notes link, in Next and in 0.3.0 (FR14)', () => {
+    const link = { type: 'link', label: 'Release Notes', href: '/release-notes/' };
+    assert.deepStrictEqual(sidebars.docs.at(-1), link);
+    assert.deepStrictEqual(versionedSidebars.docs.at(-1), link);
+  });
+
+  it('has the same entries in the 0.3.0 sidebar', () => {
+    assert.deepStrictEqual(versionedSidebars, JSON.parse(JSON.stringify(sidebars)));
+  });
+
   it('matches the labels the post-build check expects', () => {
     assert.deepStrictEqual(SIDEBAR.map(([label]) => label), expected.map(([, label]) => label));
   });
@@ -137,10 +153,25 @@ describe('docs site edit link and date (FR21)', () => {
       'https://github.com/silicon-ranch-team/siliconranch-spec/blob/development/docs/cli.md',
     );
   });
+
+  it('opens the versioned copy for a released version', () => {
+    assert.strictEqual(
+      docsOptions.editUrl({ docPath: 'cli.md', version: '0.3.0', locale: 'en' }),
+      'https://github.com/silicon-ranch-team/siliconranch-spec/blob/development/website/versioned_docs/version-0.3.0/cli.md',
+    );
+  });
 });
 
 describe('SRSP is described as a framework used as it comes (FR20)', () => {
-  const files = ['README.md', '.claude/AGENTS.md', '.claude/CLAUDE.md', 'website/docusaurus.config.js', ...fs.readdirSync(path.join(ROOT, 'docs')).map((f) => `docs/${f}`)];
+  const versioned = 'website/versioned_docs/version-0.3.0';
+  const files = [
+    'README.md',
+    '.claude/AGENTS.md',
+    '.claude/CLAUDE.md',
+    'website/docusaurus.config.js',
+    ...fs.readdirSync(path.join(ROOT, 'docs')).map((f) => `docs/${f}`),
+    ...fs.readdirSync(path.join(ROOT, versioned)).map((f) => `${versioned}/${f}`),
+  ];
 
   it('never calls SRSP customizable or something teams adapt', () => {
     for (const file of files) {
@@ -181,4 +212,167 @@ describe('MkDocs is removed (FR10)', () => {
     assert.match(readme, /npm run docs:build/);
     assert.match(agents, /npm run docs:build/);
   });
+});
+
+describe('docs versions (FR6, FR7)', () => {
+  const versions = JSON.parse(read('website/versions.json'));
+  const pkg = JSON.parse(read('package.json'));
+  const VERSIONED = path.join(WEBSITE, 'versioned_docs', 'version-0.3.0');
+
+  it('lists 0.3.0 and the package.json version in versions.json', () => {
+    assert.ok(versions.includes('0.3.0'));
+    assert.ok(versions.includes(pkg.version), `website/versions.json must list ${pkg.version}`);
+  });
+
+  it('serves Next under /next/ with an unreleased banner; the newest release is the default', () => {
+    assert.deepStrictEqual(docsOptions.versions.current, { label: 'Next', path: 'next', banner: 'unreleased' });
+    assert.strictEqual(docsOptions.lastVersion, undefined, 'the default is the first entry of versions.json');
+  });
+
+  it('has the 10 pages in the 0.3.0 copy', () => {
+    assert.deepStrictEqual(fs.readdirSync(VERSIONED).sort(), fs.readdirSync(path.join(ROOT, 'docs')).sort());
+  });
+
+  it('matches docs/ at tag v0.3.0, except the customizable wording', (t) => {
+    try {
+      execFileSync('git', ['rev-parse', '--verify', '--quiet', 'v0.3.0^{commit}'], { cwd: ROOT, stdio: 'ignore' });
+    } catch {
+      t.skip('tag v0.3.0 is not in this clone (the checks job fetches it)');
+      return;
+    }
+    for (const file of fs.readdirSync(VERSIONED)) {
+      const tagged = execFileSync('git', ['show', `v0.3.0:docs/${file}`], { cwd: ROOT, encoding: 'utf-8' });
+      const copy = fs.readFileSync(path.join(VERSIONED, file), 'utf-8').replace(/\r\n/g, '\n');
+      assert.strictEqual(copy, applyWording(file, tagged), `website/versioned_docs/version-0.3.0/${file}`);
+    }
+  });
+
+  it('documents the docs:version release step in README.md and .claude/AGENTS.md', () => {
+    assert.match(read('README.md'), /npm run docs:version X\.Y\.Z/);
+    assert.match(read('.claude/AGENTS.md'), /npm run docs:version X\.Y\.Z/);
+  });
+
+  it('makes Release Check fail when versions.json misses the version', () => {
+    const script = read('.github/scripts/validate-release.js');
+    assert.match(script, /validateDocsVersion\(version\);/);
+  });
+});
+
+describe('docs theme (FR8, NFR3)', () => {
+  const css = read('website/src/css/custom.css');
+  const block = (selector) => {
+    const start = css.indexOf(`${selector} {`);
+    return css.slice(start, css.indexOf('}', start));
+  };
+  const vars = (text) => Object.fromEntries([...text.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\b/gi)].map(([, k, v]) => [k, v.toLowerCase()]));
+  const light = vars(block(':root'));
+  const dark = { ...light, ...vars(block("[data-theme='dark']")) };
+
+  const luminance = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  it('uses the approved palette', () => {
+    assert.deepStrictEqual(
+      [light['srsp-bg'], light['srsp-bar'], light['srsp-text'], light['ifm-color-primary'], light['srsp-teal-bg'], light['srsp-purple-bg']],
+      ['#fff7ed', '#fdba74', '#111111', '#b45309', '#99f6e4', '#ddd6fe'],
+    );
+    assert.deepStrictEqual(
+      [dark['srsp-bg'], dark['srsp-bar'], dark['srsp-text'], dark['ifm-color-primary'], dark['srsp-teal-bg'], dark['srsp-purple-bg']],
+      ['#0b0b0f', '#1a1410', '#f5f5f5', '#fdba74', '#134e4a', '#2e1065'],
+    );
+  });
+
+  for (const [mode, c] of [['light', light], ['dark', dark]]) {
+    const pairs = [
+      ['text on page', c['srsp-text'], c['srsp-bg']],
+      ['links on page', c['ifm-color-primary'], c['srsp-bg']],
+      ['active sidebar item', c['srsp-active'], c['srsp-surface']],
+      ['top bar text', c['srsp-text'], c['srsp-bar']],
+      ['text on teal', c['srsp-text'], c['srsp-teal-bg']],
+      ['teal text on page', c['srsp-teal-text'], c['srsp-bg']],
+      ['text on purple', c['srsp-text'], c['srsp-purple-bg']],
+      ['purple text on page', c['srsp-purple-text'], c['srsp-bg']],
+    ];
+    for (const [name, fg, bg] of pairs) {
+      it(`${mode} mode: ${name} meets WCAG AA (4.5:1)`, () => {
+        const ratio = contrast(fg, bg);
+        assert.ok(ratio >= 4.5, `${fg} on ${bg} is ${ratio.toFixed(2)}:1`);
+      });
+    }
+  }
+
+  it('shows the light/dark toggle, light by default', () => {
+    assert.deepStrictEqual(config.themeConfig.colorMode, { defaultMode: 'light', disableSwitch: false, respectPrefersColorScheme: false });
+  });
+});
+
+describe('Release Notes page (FR14)', () => {
+  const site = JSON.parse(read('website/package.json'));
+
+  it('builds the page from CHANGELOG.md before start and build', () => {
+    assert.strictEqual(site.scripts.prestart, 'node scripts/copy-changelog.js');
+    assert.strictEqual(site.scripts.prebuild, 'node scripts/copy-changelog.js');
+    assert.match(read('.gitignore'), /^website\/src\/pages\/release-notes\.md$/m);
+  });
+
+  it('keeps every release section and renames the top heading', () => {
+    const page = toReleaseNotesPage('# Changelog\r\n\nIntro.\n\n## [Unreleased]\n\n## [0.4.0] - 2027-01-01\n- New.\n\n## [0.3.0] - 2026-12-28\n- Old.\n');
+    assert.match(page, /^---\ntitle: Release Notes\n/);
+    assert.match(page, /\n# Release Notes\n/);
+    assert.doesNotMatch(page, /# Changelog/);
+    assert.match(page, /## \[0\.4\.0\] - 2027-01-01\n- New\./);
+    assert.match(page, /## \[0\.3\.0\] - 2026-12-28\n- Old\./);
+  });
+
+  it('is linked from the top bar and the footer', () => {
+    assert.ok(config.themeConfig.navbar.items.some((i) => i.to === '/release-notes/' && i.label === 'Release Notes'));
+    const footer = config.themeConfig.footer.links.flatMap((group) => group.items);
+    assert.ok(footer.some((i) => i.to === '/release-notes/'));
+  });
+
+  it('has a version dropdown in the top bar (FR6)', () => {
+    assert.ok(config.themeConfig.navbar.items.some((i) => i.type === 'docsVersionDropdown'));
+  });
+});
+
+describe('logo, favicon, and social card (FR19)', () => {
+  const img = (file) => path.join(WEBSITE, 'static', file);
+
+  it('sets them in the config, and the files exist', () => {
+    assert.strictEqual(config.favicon, 'img/favicon.svg');
+    assert.strictEqual(config.themeConfig.image, 'img/social-card.png');
+    assert.strictEqual(config.themeConfig.navbar.logo.src, 'img/logo.svg');
+    for (const file of [config.favicon, config.themeConfig.image, config.themeConfig.navbar.logo.src]) {
+      assert.ok(fs.existsSync(img(file)), `website/static/${file} is missing`);
+    }
+  });
+
+  it('draws the logo in the theme colors', () => {
+    const svg = fs.readFileSync(img('img/logo.svg'), 'utf-8');
+    for (const color of ['#FDBA74', '#111111', '#0F766E', '#6D28D9']) assert.ok(svg.includes(color), color);
+  });
+
+  it('has a 1200x630 social card PNG', () => {
+    const png = fs.readFileSync(img('img/social-card.png'));
+    assert.strictEqual(png.toString('ascii', 1, 4), 'PNG');
+    assert.deepStrictEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  });
+});
+
+describe('typo fixes from readers (FR23)', () => {
+  for (const file of ['README.md', 'docs/spec-driven-framework.md']) {
+    it(`${file} explains how to fix a typo with "Edit this page"`, () => {
+      const text = read(file);
+      assert.match(text, /## Fix a typo in the docs/);
+      assert.match(text, /\*\*Edit this page\*\*/);
+      assert.match(text, /`patch-1`/);
+      assert.match(text, /`docs: <what you fixed>`/);
+    });
+  }
 });

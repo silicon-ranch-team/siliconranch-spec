@@ -23,12 +23,13 @@ Delivery: 4 partial PRs into the parent branch `feat/docs-docusaurus` (created f
 - [x] Task-12: `website/scripts/check-build.js` (group 1 checks: FR2, 3, 5, 21) ← TODO-24
 
 ## Group 2 — `feat/docs-docusaurus-versions-theme` (partial PR 2): versions, release notes, theme, logo
-- [ ] Task-13: 0.3.0 snapshot from tag `v0.3.0`, `lastVersion`, Next label/path/banner; version-aware `editUrl` ← TODO-6, TODO-22
-- [ ] Task-14: `hasDocsVersion` in `validate-release.js`; `docs:version` script; README and AGENTS release steps ← TODO-7
-- [ ] Task-15: `copy-changelog.js`, Release Notes page and links ← TODO-15, TODO-3
-- [ ] Task-16: `custom.css` palettes and color-mode toggle (colors approved by the engineer) ← TODO-8
-- [ ] Task-17: Logo, favicon, social card (concept approved by the engineer first) ← TODO-20
-- [ ] Task-18: Tests and `check-build.js` checks for FR6, 7, 8, 14, 19 ← TODO-12, TODO-24
+- [x] Task-13: 0.3.0 snapshot from tag `v0.3.0`, `lastVersion`, Next label/path/banner; version-aware `editUrl` ← TODO-6, TODO-22
+- [x] Task-14: `hasDocsVersion` in `validate-release.js`; `docs:version` script; README and AGENTS release steps ← TODO-7
+- [x] Task-15: `copy-changelog.js`, Release Notes page and links ← TODO-15, TODO-3
+- [x] Task-16: `custom.css` palettes and color-mode toggle (colors approved by the engineer) ← TODO-8
+- [x] Task-17: Logo, favicon, social card (concept approved by the engineer first) ← TODO-20
+- [x] Task-18: Tests and `check-build.js` checks for FR6, 7, 8, 14, 19 ← TODO-12, TODO-24
+- [x] Task-28: "Fix a typo in the docs" section; `patch-<number>` branch exception and test ← TODO-25
 
 ## Group 3 — `feat/docs-docusaurus-content` (partial PR 3): search, diagrams, content, languages
 - [ ] Task-19: Local search plugin ← TODO-14
@@ -66,11 +67,12 @@ Delivery: 4 partial PRs into the parent branch `feat/docs-docusaurus` (created f
 - [ ] Verify-20: No "Archive/Done" in `docs/` (test); engineer reviews the content fixes (FR20)
 - [ ] Verify-21: Config test for `showLastUpdateTime` and `editUrl` (both versions); `check-build.js` finds "Edit this page" and "Last updated" (FR21)
 - [ ] Verify-22: i18n config and translation-file tests; `check-build.js` finds `/es/`, `/pt/`, `/ko/` with translated navbar and English page fallback (FR22)
+- [ ] Verify-24: Naming test: `patch-1` passes, `patch-x` fails, title rule unchanged; repo test finds the "Fix a typo in the docs" section in README and the Framework Guide (FR23)
 - [ ] Verify-23: CI time of the `checks` job stays within a few minutes (NFR2), recorded from the first PR
 
 ## Review / Release Tasks
-- [ ] Engineer approves the color palette (design Theme table) before Task-16
-- [ ] Engineer approves the logo concept before Task-17
+- [x] Engineer approves the color palette (design Theme table) before Task-16
+- [x] Engineer approves the logo concept before Task-17
 - [ ] Engineer allows `development` in **Settings → Environments → github-pages → Deployment branches** before the final merge
 - [ ] Engineer review and approval per group
 - [ ] Engineer commits approved changes per group

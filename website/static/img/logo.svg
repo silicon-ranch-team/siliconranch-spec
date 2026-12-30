@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SRSP logo">
+  <title>SRSP</title>
+  <rect width="64" height="64" rx="14" fill="#FDBA74"/>
+  <path d="M17 10h22l9 9v35H17z" fill="#FFF7ED" stroke="#111111" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M39 10v9h9" fill="none" stroke="#111111" stroke-width="3.5" stroke-linejoin="round"/>
+  <path d="M23 22h14" stroke="#0F766E" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M23 28h18" stroke="#6D28D9" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M23 34h10" stroke="#111111" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M27 44l4.5 4.5L40 40" fill="none" stroke="#111111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
