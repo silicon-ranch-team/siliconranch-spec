@@ -1,6 +1,6 @@
 # Silicon Ranch Spec Driven Development Framework
 
-A customizable, end-to-end development workflow for Claude Code projects.
+A spec-driven development framework for Claude Code projects. Every change starts as a spec and follows the same rules, from idea to pull request. You use it through the `/srsp-*` commands in Claude Code and the `srsp` command-line tool, and you deliver a spec as one pull request or as a series of partial pull requests.
 
 ## What It Does
 

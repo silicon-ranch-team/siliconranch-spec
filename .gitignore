@@ -17,3 +17,9 @@ Thumbs.db
 *.swp
 *.swo
 *~
+
+# Docs site (website/) build output
+website/node_modules/
+website/build/
+website/.docusaurus/
+website/src/pages/release-notes.md

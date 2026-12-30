@@ -67,11 +67,16 @@ describe('.github/dependabot.yml (FR10)', () => {
 
   it('updates GitHub Actions and npm, weekly, into development', () => {
     assert.strictEqual(config.version, 2);
-    assert.deepStrictEqual(config.updates.map((u) => u['package-ecosystem']).sort(), ['github-actions', 'npm']);
+    assert.deepStrictEqual(config.updates.map((u) => `${u['package-ecosystem']} ${u.directory}`).sort(), ['github-actions /', 'npm /', 'npm /website']);
     for (const update of config.updates) {
       assert.strictEqual(update.schedule.interval, 'weekly');
       assert.strictEqual(update['target-branch'], 'development');
     }
+  });
+
+  it('updates the docs site packages, with all @docusaurus/* packages in one PR (docs-docusaurus FR12)', () => {
+    const website = config.updates.find((u) => u.directory === '/website');
+    assert.deepStrictEqual(website.groups, { docusaurus: { patterns: ['@docusaurus/*'] } });
   });
 
   it('gives its PRs titles that pass the naming check (FR5)', () => {
@@ -85,9 +90,4 @@ describe('.github/dependabot.yml (FR10)', () => {
   });
 });
 
-describe('mkdocs.yml (FR11)', () => {
-  it('points site_url at the real GitHub Pages address', () => {
-    const mkdocs = fs.readFileSync(path.join(ROOT, 'mkdocs.yml'), 'utf-8');
-    assert.match(mkdocs, /^site_url: https:\/\/silicon-ranch-team\.github\.io\/siliconranch-spec\/$/m);
-  });
-});
+

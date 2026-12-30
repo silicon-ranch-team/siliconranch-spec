@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- The documentation site is built with Docusaurus instead of MkDocs, from the same `docs/` pages, at the same address and page paths. It lives in `website/` with its own `package.json`, so the `silicon-ranch-spec` package gains no dependencies. Preview it with `npm run docs:start`.
+- CI builds the docs site with Node on every PR and saves it as a `docs-site` download; Python is no longer needed. Broken links still fail the build.
+- The docs site is also published from `development`.
+
+### Removed
+- `mkdocs.yml`.
+
 ## [0.3.0] - 2026-12-28
 
 This is a minor version, not a patch, because SRSP now needs Node 22 or newer.

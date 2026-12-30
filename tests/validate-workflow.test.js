@@ -72,8 +72,25 @@ describe('validate.yml checks job', () => {
     assert.match(coverage, /GITHUB_STEP_SUMMARY/);
   });
 
-  it('validates the docs build in strict mode', () => {
-    assert.match(step('checks', 'Validate docs build').run, /mkdocs build --strict/);
+  it('builds and checks the Docusaurus site with Node, not Python (docs-docusaurus FR9)', () => {
+    assert.strictEqual(step('checks', 'Install docs site').run, 'npm ci --prefix website');
+    assert.strictEqual(step('checks', 'Build docs site').run, 'npm run build --prefix website');
+    assert.strictEqual(step('checks', 'Check docs site').run, 'node website/scripts/check-build.js');
+    const run = steps('checks').map((s) => `${s.uses || ''} ${s.run || ''}`).join('\n');
+    assert.doesNotMatch(run, /setup-python|pip install|mkdocs/);
+  });
+
+  it('caches the website lockfile and has full history for "Last updated" dates (docs-docusaurus FR21)', () => {
+    const node = steps('checks').find((s) => (s.uses || '').startsWith('actions/setup-node@'));
+    assert.match(node.with['cache-dependency-path'], /website\/package-lock\.json/);
+    const checkout = steps('checks').find((s) => (s.uses || '').startsWith('actions/checkout@'));
+    assert.strictEqual(checkout.with['fetch-depth'], 0);
+  });
+
+  it('saves the built site as a docs-site download for 7 days (docs-docusaurus FR18)', () => {
+    const upload = step('checks', 'Upload docs site');
+    assert.match(upload.uses, /^actions\/upload-artifact@v\d+$/);
+    assert.deepStrictEqual(upload.with, { name: 'docs-site', path: 'website/build', 'retention-days': 7 });
   });
 });
 
@@ -158,11 +175,34 @@ describe('pr-rules.yml (FR4, FR5, FR16)', () => {
   });
 });
 
-describe('docs.yml (FR13)', () => {
-  it('builds the docs in strict mode, so a broken link fails the deploy', () => {
-    const docs = load('docs.yml');
-    const build = docs.jobs.build.steps.find((s) => s.name === 'Build docs');
-    assert.match(build.run, /mkdocs build --strict/);
+describe('docs.yml (docs-docusaurus FR9, FR21)', () => {
+  const docs = load('docs.yml');
+  const buildSteps = docs.jobs.build.steps;
+  const named = (name) => buildSteps.find((s) => s.name === name);
+
+  it('publishes on pushes to main and development, and on demand', () => {
+    assert.deepStrictEqual(docs.on.push.branches, ['main', 'development']);
+    assert.ok('workflow_dispatch' in docs.on, 'no workflow_dispatch');
+    assert.strictEqual(docs.concurrency['cancel-in-progress'], false);
+  });
+
+  it('builds the Docusaurus site with Node, and a broken link fails the build', () => {
+    assert.strictEqual(named('Install docs site').run, 'npm ci --prefix website');
+    assert.strictEqual(named('Build docs site').run, 'npm run build --prefix website');
+    const node = buildSteps.find((s) => (s.uses || '').startsWith('actions/setup-node@'));
+    assert.strictEqual(node.with['node-version-file'], 'package.json');
+    assert.strictEqual(node.with['cache-dependency-path'], 'website/package-lock.json');
+    assert.strictEqual(named('Upload artifact').with.path, 'website/build');
+  });
+
+  it('checks out the full history, so "Last updated" dates come from git', () => {
+    const checkout = buildSteps.find((s) => (s.uses || '').startsWith('actions/checkout@'));
+    assert.strictEqual(checkout.with['fetch-depth'], 0);
+  });
+
+  it('no longer uses Python or MkDocs', () => {
+    const all = buildSteps.map((s) => `${s.uses || ''} ${s.run || ''}`).join('\n');
+    assert.doesNotMatch(all, /setup-python|pip install|mkdocs/);
   });
 });
 

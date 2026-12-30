@@ -4,13 +4,13 @@ This file guides Claude Code (and other agents) when working on the **Silicon Ra
 
 ## Project Goal
 
-SRSP is a customizable, end-to-end spec-driven development workflow for Claude Code projects. It provides:
+SRSP is a spec-driven development framework for Claude Code projects. It provides:
 
 - A CLI (`srsp`) for initializing the framework and inspecting specs.
 - Claude Code skills under `.claude/skills/<name>/SKILL.md` that drive the spec lifecycle.
 - Spec templates and documentation under `.claude/specs/templates/` and `docs/`.
 
-The framework is designed to be forked and adapted by individual teams.
+SRSP is used as it comes: teams build software projects, add features and make any change by following its spec-driven cycle. To ask for a new feature or a change in SRSP itself, or to report a problem with it, open an issue or a pull request in the SRSP repository on GitHub.
 
 ## Repository Layout
 
@@ -28,7 +28,8 @@ src/                     # CLI command implementations
 .claude/specs/example-todo-api/   # Example spec
 .claude/CLAUDE.md                 # Project overview and command reference
 .claude/AGENTS.md                 # This file
-docs/                             # Documentation site (MkDocs)
+docs/                             # Documentation pages (shipped in the npm package)
+website/                          # Docusaurus docs site; builds docs/ (own package.json, not published)
 .github/workflows/                # CI/CD: validate, pr-rules, release-check, release, release-tag, back-merge, docs, report
 .github/scripts/                  # Shared validation scripts
 ```
@@ -87,7 +88,7 @@ node bin/srsp.js init                     # Install framework assets locally
 node bin/srsp.js status                   # Show specs
 node bin/srsp.js doctor                   # Validate active spec
 node .github/scripts/validate-release.js  # Validate release readiness
-mkdocs build --strict                     # Build docs locally
+npm run docs:build                        # Build the docs site (after npm ci --prefix website)
 ```
 
 ## When You Are Unsure

@@ -1,6 +1,6 @@
 # Silicon Ranch Spec Driven Development Framework
 
-A customizable, end-to-end development workflow for Claude Code projects.
+A spec-driven development framework for Claude Code projects. Every change starts as a spec and follows the same rules, from idea to pull request. You use it through the `/srsp-*` commands in Claude Code and the `srsp` command-line tool, and you deliver a spec as one pull request or as a series of partial pull requests.
 
 ## What It Does
 
@@ -252,7 +252,13 @@ Releases follow [GitFlow](https://nvie.com/posts/a-successful-git-branching-mode
 
 ## Documentation
 
-Framework documentation is published to GitHub Pages via the `.github/workflows/docs.yml` workflow using [MkDocs Material](https://squidfunk.github.io/mkdocs-material/).
+Framework documentation is a [Docusaurus](https://docusaurus.io/) site in `website/`, built from the pages in `docs/`. The `.github/workflows/docs.yml` workflow publishes it to GitHub Pages on every push to `main` and `development`.
+
+```bash
+npm ci --prefix website   # Install the docs site (once)
+npm run docs:start        # Preview the docs locally, with live reload
+npm run docs:build        # Build the docs site; broken links fail the build
+```
 
 - Docs workflow status: see the **Deploy docs to GitHub Pages** workflow in the Actions tab.
 - Published docs URL: https://silicon-ranch-team.github.io/siliconranch-spec/
@@ -266,6 +272,6 @@ The following actions are never automatic and always require explicit engineer a
 - Creating a pull request
 - Archiving, deleting, or cancelling a spec
 
-## Customization
+## Requesting features or changes to SRSP
 
-All workflow logic lives in `.claude/skills/` as markdown files. Teams can freely edit prompts, add or remove stages, and adapt artifact templates to match their own process without writing any compiled code.
+SRSP is used as it comes: you build your software projects, add features and make any change by following its spec-driven cycle. SRSP itself is maintained in its own repository. To ask for a new feature or a change in SRSP, or to report a problem with it, open an issue or a pull request in the [SRSP repository on GitHub](https://github.com/silicon-ranch-team/siliconranch-spec/issues).

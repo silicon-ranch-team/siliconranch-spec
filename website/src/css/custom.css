@@ -1,0 +1,5 @@
+/* Theme colors for the SRSP docs site. The full palette (light orange with
+   teal-green and purple accents) is added in group 2 of docs-docusaurus. */
+:root {
+  --ifm-color-primary: #b45309;
+}
