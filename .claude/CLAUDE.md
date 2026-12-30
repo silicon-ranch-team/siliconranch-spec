@@ -2,11 +2,11 @@
 
 **Project Goal:** generate a Framework called **Silicon Ranch Spec Driven Development Framework** (SRSP).
 
-**Project Description:** The following framework has the only goal to create a framework that any software development could use to create their own projects, where they can modify every aspect of the framework like their own, in order to adapt their own system for their own purposes.
+**Project Description:** SRSP is a spec-driven development framework used as it comes. Teams use it to build software projects, add new features and make any kind of change, all through the same defined cycle. Engineers follow its stages and rules, and make every approval decision themselves. To ask for a new feature or a change in SRSP itself, or to report a problem with it, open an issue or a pull request in the SRSP repository on GitHub.
 
 **Reason for the Framework:** Engineers should have control over their own development cycle, such as creating specifications, requirements, refine specifications and requirements, decide when the refinement has reached the desired approach or level of acceptance criteria, define a plan, refine the plan, design the plan, define plan tasks, implement tasks, verify implementation (unit tests, and optional UI test if desired), verify tests, User Review changes, commit changes and finally create a PR.
 
-**Additional Information:** Engineers will be able to adapt every single step to their own needs, but have a defined foundation of how to proceed with a Spec, discard what is not needed, every single step should have a conditional procedure that Claude will have multiple options. For example:
+**Additional Information:** Every spec follows the same defined foundation, and every single step should have a conditional procedure that Claude will have multiple options. For example:
 
 1. Spec is submitted.
 2. Claude starts interacting with the spec and generating what is needed.

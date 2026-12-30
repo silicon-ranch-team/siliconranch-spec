@@ -57,6 +57,9 @@ jobs:
         with:
           node-version-file: package.json
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            website/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -112,10 +115,23 @@ jobs:
           bash <(curl -sSfL https://raw.githubusercontent.com/rhysd/actionlint/v1.7.12/scripts/download-actionlint.bash) 1.7.12
           ./actionlint -color
 
-      - name: Validate docs build
-        run: |
-          pip install mkdocs mkdocs-material
-          mkdocs build --strict
+      - name: Install docs site
+        run: npm ci --prefix website
+
+      - name: Build docs site
+        # Broken links, Markdown links, and anchors fail the build.
+        run: npm run build --prefix website
+
+      - name: Check docs site
+        run: node website/scripts/check-build.js
+
+      - name: Upload docs site
+        # Download it from the run page to open the built pages before merging.
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-site
+          path: website/build
+          retention-days: 7
 
   package:
     name: package

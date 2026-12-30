@@ -9,7 +9,9 @@
   "scripts": {
     "test": "node --test",
     "coverage": "node --test --experimental-test-coverage --test-coverage-exclude=tests/**",
-    "lint": "echo 'No linter configured'"
+    "lint": "echo 'No linter configured'",
+    "docs:start": "npm --prefix website run start",
+    "docs:build": "npm --prefix website run build"
   },
   "keywords": [
     "srsp",

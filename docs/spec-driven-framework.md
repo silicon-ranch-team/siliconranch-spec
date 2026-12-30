@@ -1,6 +1,6 @@
 # Silicon Ranch Spec Driven Development Framework
 
-A customizable, end-to-end development workflow for Claude Code projects, operated through a small set of OpenSpec-style commands.
+A spec-driven development framework for Claude Code projects. Every change starts as a spec and follows the same rules, from idea to pull request. You use it through the `/srsp-*` commands in Claude Code and the `srsp` command-line tool, and you deliver a spec as one pull request or as a series of partial pull requests.
 
 ## Goal
 
@@ -144,7 +144,7 @@ Fields:
 
 ## Configuration
 
-SRSP behavior can be customized at the project level and per spec through `.srsp-config.md` files.
+`.srsp-config.md` files hold project settings, at the project level and per spec. Settings describe your project, for example its test command or PR target branch. They do not change SRSP's stages or rules.
 
 - **Project-level config:** `.srsp-config.md` at the repository root.
 - **Per-spec config:** `.claude/specs/<spec-name>/.srsp-config.md`.
@@ -365,17 +365,9 @@ Open this project in Claude Code and run:
 /srsp-archive  # Done and archive, or cancel
 ```
 
-## Customization
+## Requesting features or changes to SRSP
 
-All workflow logic lives in `.claude/skills/` as markdown files. Teams can freely edit:
-
-- Prompts and questions.
-- Artifact templates.
-- Stage order.
-- Metadata fields.
-- Which actions require explicit approval.
-
-No compiled code or dependencies are required.
+SRSP is used as it comes: you build your software projects, add features and make any change by following its spec-driven cycle. SRSP itself is maintained in its own repository. To ask for a new feature or a change in SRSP, or to report a problem with it, open an issue or a pull request in the [SRSP repository on GitHub](https://github.com/silicon-ranch-team/siliconranch-spec/issues).
 
 ## Example
 

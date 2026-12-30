@@ -1,8 +1,11 @@
 name: Deploy docs to GitHub Pages
 
+# Publishes the Docusaurus site in website/. A push to main publishes the
+# released docs; a push to development publishes them too, so the "Next"
+# version shows what is merged but not released yet.
 on:
   push:
-    branches: [main]
+    branches: [main, development]
   workflow_dispatch:
 
 permissions:
@@ -20,24 +23,28 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
         with:
-          python-version: '3.12'
+          # Full history, so each page's "Last updated" date comes from git.
+          fetch-depth: 0
 
-      - name: Install MkDocs
-        run: |
-          pip install mkdocs mkdocs-material
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+          cache: npm
+          cache-dependency-path: website/package-lock.json
 
-      - name: Build docs
-        run: |
-          mkdocs build --strict
+      - name: Install docs site
+        run: npm ci --prefix website
+
+      - name: Build docs site
+        # Broken links, Markdown links, and anchors fail the build.
+        run: npm run build --prefix website
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: website/build
 
   deploy:
     environment:

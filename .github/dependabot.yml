@@ -20,3 +20,18 @@ updates:
     commit-message:
       prefix: chore
       include: scope
+
+  # The docs site (website/) has its own package.json. All @docusaurus/*
+  # packages update together, so they come in one PR.
+  - package-ecosystem: npm
+    directory: /website
+    target-branch: development
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      docusaurus:
+        patterns:
+          - '@docusaurus/*'
