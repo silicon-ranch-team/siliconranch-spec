@@ -396,7 +396,8 @@ describe('docs search (FR13)', () => {
 
 // Stage names from the transition list in docs/state-machine.md.
 function transitionList() {
-  const text = read('docs/state-machine.md');
+  // Windows checkouts can have CRLF line endings.
+  const text = read('docs/state-machine.md').replace(/\r\n/g, '\n');
   const section = text.slice(text.indexOf('The same transitions as a list:'));
   const block = section.slice(section.indexOf('```text') + 7, section.indexOf('```', section.indexOf('```text') + 7));
   return block
@@ -409,7 +410,7 @@ function transitionList() {
 // Edges of the ```mermaid flowcharts in a page. Node ids use _ for -.
 // Lines that only attach an output note (-.- with no arrow) are not edges.
 function mermaidEdges(file) {
-  const blocks = read(file).match(/```mermaid\n([\s\S]*?)```/g) || [];
+  const blocks = read(file).replace(/\r\n/g, '\n').match(/```mermaid\n([\s\S]*?)```/g) || [];
   const edges = [];
   for (const block of blocks) {
     for (const line of block.split('\n')) {
@@ -580,5 +581,27 @@ describe('site languages (FR22)', () => {
     for (const dir of Object.values(LOCALE_DIRS)) {
       assert.ok(!fs.existsSync(path.join(WEBSITE, 'i18n', dir, 'docusaurus-plugin-content-docs', 'current')), `${dir} has translated pages`);
     }
+  });
+});
+
+describe('docs site section in docs/cli.md (FR18, FR17)', () => {
+  const cli = read('docs/cli.md');
+  const section = cli.slice(cli.indexOf('## Docs site'), cli.indexOf('## Publishing'));
+
+  it('explains how to open the docs-site download from a PR', () => {
+    assert.ok(section.length > 0, 'no "## Docs site" section before "## Publishing"');
+    for (const words of ['`docs-site`', '7 days', 'siliconranch-spec', 'npx serve .', 'http://localhost:3000/siliconranch-spec/']) {
+      assert.ok(section.includes(words), `Docs site section is missing ${words}`);
+    }
+  });
+
+  it('describes the weekly External Link Check', () => {
+    assert.match(section, /External Link Check/);
+    assert.match(section, /links\.yml/);
+  });
+
+  it('names the docs:version release step and the patch-<number> branch rule', () => {
+    assert.match(cli, /npm run docs:version X\.Y\.Z/);
+    assert.match(cli, /`patch-<number>`/);
   });
 });

@@ -1,0 +1,28 @@
+name: External Link Check
+
+on:
+  # Every Monday at 14:00 UTC, and on demand from the Actions tab. Never on PRs:
+  # outside sites can be briefly down (spec docs-docusaurus FR17).
+  schedule:
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    name: links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: package.json
+
+      - name: Check external links
+        # Writes broken links to the run summary and fails if any is broken.
+        run: node .github/scripts/check-external-links.js docs README.md CHANGELOG.md

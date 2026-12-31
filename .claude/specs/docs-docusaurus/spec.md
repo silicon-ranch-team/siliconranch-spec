@@ -13,13 +13,13 @@ reopened-count: 0
 reopened-reason: ""
 reopened-ticket-url: ""
 created-at: 2026-12-29T07:12:12Z
-stage-changed-at: 2026-12-31T00:00:00Z
+stage-changed-at: 2027-01-01T00:30:00Z
 created: 2026-12-29
-updated: 2026-12-31T00:00:00Z
-last-run: 2026-12-30T10:30:00Z
-test-result: passed (450/450)
-commit-hash: 9cb4e40
-pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/43
+updated: 2027-01-01T00:30:00Z
+last-run: 2027-01-01T00:10:00Z
+test-result: passed (474/474)
+commit-hash: 55233de
+pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/44
 base-branch: development
 ticket-url: ""
 trace:
@@ -132,3 +132,17 @@ Plan agreed on 2026-12-28:
 - 2026-12-30T10:20:00Z [implementing] task complete: Task-23 tests and check-build.js checks for FR13, FR15, FR20, FR22
 - 2026-12-30T10:30:00Z [verified] tests run: npm test 450/450 passed; site build passed in 4 languages; check-build.js 75/75 passed
 - 2026-12-31T00:00:00Z [review-approved] engineer review approved: group 3 ready to commit (diagrams, search, content fixes, languages)
+- 2026-12-31T22:20:00Z [committed] commit created: 55233de (group 3, committed by engineer)
+- 2026-12-31T22:25:00Z [pr-created] partial PR 3 opened: https://github.com/silicon-ranch-team/siliconranch-spec/pull/44
+- 2026-12-31T22:40:00Z [pr-created] FR15 diagram tests failed on Windows (CRLF checkout); fix made locally, not in PR #44
+- 2026-12-31T23:00:00Z [implementing] partial PR 3 kept open, more to come: archive at the last partial PR (PR #44 merged into feat/docs-docusaurus as 27150e7, without the Windows test fix)
+- 2026-12-31T23:00:00Z [implementing] group 4 started on branch feat/docs-docusaurus-ci-final; carries the CRLF test fix
+- 2026-12-31T23:20:00Z [implementing] engineer reworded the group 3 commit message on feat/docs-docusaurus: 27150e7 is now 53860d2 (same files)
+- 2027-01-01T00:00:00Z [implementing] task complete: Task-24 tests/cli-docs.test.js (srsp help vs docs/cli.md, fails when a command is missing)
+- 2027-01-01T00:00:00Z [implementing] task complete: Task-25 .github/scripts/check-external-links.js, .github/workflows/links.yml (Mondays 14:00 UTC + manual), tests
+- 2027-01-01T00:00:00Z [implementing] task complete: Task-26 "Docs site" section in docs/cli.md; naming rule lists patch-<number>; publishing steps include docs:version
+- 2027-01-01T00:00:00Z [implementing] task complete: Task-27 final CHANGELOG entries; full npm test and site build
+- 2027-01-01T00:05:00Z [verified] evidence: Verify-4 a link to a missing page fails the build ("Markdown link with URL no-such-page.md ... couldn't be resolved"); Verify-23 checks job took 2m26s on PR #44; npm pack has no website/ files
+- 2027-01-01T00:05:00Z [verified] external link check run locally: 8 links, 1 broken (https://silicon-ranch-team.github.io/siliconranch-spec/next/, live only after the final merge publishes from development)
+- 2027-01-01T00:10:00Z [verified] tests run: npm test 474/474 passed; site build passed in 4 languages; check-build.js 75/75 passed
+- 2027-01-01T00:30:00Z [review-approved] engineer review approved: group 4 ready to commit

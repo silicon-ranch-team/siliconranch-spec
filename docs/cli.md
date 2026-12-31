@@ -110,15 +110,30 @@ Branch protection on a private repository may need a paid GitHub plan.
 The `PR Rules` workflow runs on every PR:
 
 - `watermark` fails when the PR description or one of the PR's own commits has a `Co-Authored-By: Claude` line or a "Generated with Claude Code" line.
-- `naming` fails when the branch does not start with `feat/`, `feature/`, `fix/`, `chore/`, `ci/`, `docs/`, `refactor/`, `test/`, `release/`, or `hotfix/` (`main` and `dependabot/` branches are allowed), or when the PR title does not look like `type(scope): summary`.
+- `naming` fails when the branch does not start with `feat/`, `feature/`, `fix/`, `chore/`, `ci/`, `docs/`, `refactor/`, `test/`, `release/`, or `hotfix/` (`main`, `dependabot/` and `patch-<number>` branches are allowed; GitHub names a branch `patch-1` when you use **Edit this page**), or when the PR title does not look like `type(scope): summary`.
 - `changelog` (PRs into `development` and `main` only) fails when the PR changes `src/`, `bin/`, or `.claude/skills/` but adds no line under `## [Unreleased]` in `CHANGELOG.md`. Add the `no-changelog` label to skip it when users see no change. Release PRs (`release/vX.Y.Z`) and the back-merge PR from `main` are not checked.
+
+## Docs site
+
+The docs site is built with Docusaurus from the pages in `docs/`. The site's own files are in `website/`.
+
+- **Preview it on your computer:** run `npm run docs:start` at the project root and open `http://localhost:3000/siliconranch-spec/`. Use `npm run docs:build` to build it the way CI does.
+- **On every PR**, the `checks` job builds the site, runs `website/scripts/check-build.js`, and fails on a broken link to another page.
+- **Open a PR's site before merging:**
+  1. On the PR, click **Checks**, open the `Validate PR` run, and download the `docs-site` file under **Artifacts**. It is kept for 7 days.
+  2. Unzip it into a new folder named `siliconranch-spec`.
+  3. In a terminal, go to the folder that holds `siliconranch-spec` and run `npx serve .`.
+  4. Open `http://localhost:3000/siliconranch-spec/`. You see the site exactly as it will be published.
+- **Publishing:** each push to `main` or `development` builds the whole site, every version, and publishes it to GitHub Pages. Released versions come from `website/versioned_docs/`; the **Next** version under `/next/` comes from that branch's `docs/`.
+- **Links to outside websites** are checked every Monday by the `External Link Check` workflow (`.github/workflows/links.yml`), not on PRs, because outside sites can be briefly down. Broken links are listed in the run summary, and the run fails. To run it now, open **Actions** → **External Link Check** → **Run workflow**.
 
 ## Publishing
 
 1. From `development`, create `release/vX.Y.Z`. Bump the version in `package.json` and move the `## [Unreleased]` lines of `CHANGELOG.md` into a `## [X.Y.Z] - <date>` section.
-2. Open a PR from `release/vX.Y.Z` into `main`. The `Release Check` workflow checks the branch name, version, and changelog.
-3. After it merges, the `Release Tag` workflow creates and checks the tag `vX.Y.Z`. Do not tag by hand unless that workflow failed; its message gives the commands.
-4. The tag starts `Release to npm`, which runs `npm publish --provenance` and creates a GitHub Release with that version's changelog section.
-5. The `Back-merge` workflow opens a PR from `main` into `development`. Merge it with **Create a merge commit**, not rebase.
+2. On the same branch, run `npm run docs:version X.Y.Z` and commit the new files in `website/`. The newest version becomes the docs site's default.
+3. Open a PR from `release/vX.Y.Z` into `main`. The `Release Check` workflow checks the branch name, version, changelog, and docs version.
+4. After it merges, the `Release Tag` workflow creates and checks the tag `vX.Y.Z`. Do not tag by hand unless that workflow failed; its message gives the commands.
+5. The tag starts `Release to npm`, which runs `npm publish --provenance` and creates a GitHub Release with that version's changelog section.
+6. The `Back-merge` workflow opens a PR from `main` into `development`. Merge it with **Create a merge commit**, not rebase.
 
 The workflows need two secrets: `NPM_TOKEN` (npm automation token) and `RELEASE_TOKEN` (a GitHub token that can push tags and open PRs).

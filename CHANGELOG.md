@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Search on the docs site, for the version you are reading.
 - Drawn diagrams in the Next docs: the stage flows, plus two diagrams in the Framework Guide's Expanded view that show the full lifecycle and the `/srsp-apply` steps, with their loops, outputs, gates, Cancel and Reopen.
 - The docs site is in English, Spanish, Portuguese (`/pt/`) and Korean. Menus, sidebar and search are translated; pages stay in English for now.
+- `External Link Check` workflow: every Monday (or on demand) it checks the links to outside websites in `docs/`, `README.md` and `CHANGELOG.md`, and lists broken ones in the run summary.
+- A test fails when a command in `srsp help` has no section in `docs/cli.md`.
+- `docs/cli.md` has a "Docs site" section: local preview, the `docs-site` download on each PR, publishing, and the weekly link check.
 
 ### Changed
 - The PR naming check accepts `patch-<number>` branches, the name GitHub gives a branch made with **Edit this page**.
