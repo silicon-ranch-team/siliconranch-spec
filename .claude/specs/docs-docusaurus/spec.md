@@ -13,13 +13,13 @@ reopened-count: 0
 reopened-reason: ""
 reopened-ticket-url: ""
 created-at: 2026-12-29T07:12:12Z
-stage-changed-at: 2026-12-30T01:20:00Z
+stage-changed-at: 2026-12-31T00:00:00Z
 created: 2026-12-29
-updated: 2026-12-30T01:20:00Z
-last-run: 2026-12-30T01:10:00Z
-test-result: passed (432/432)
-commit-hash: c124113
-pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/42
+updated: 2026-12-31T00:00:00Z
+last-run: 2026-12-30T10:30:00Z
+test-result: passed (450/450)
+commit-hash: 9cb4e40
+pr-url: https://github.com/silicon-ranch-team/siliconranch-spec/pull/43
 base-branch: development
 ticket-url: ""
 trace:
@@ -121,3 +121,14 @@ Plan agreed on 2026-12-28:
 - 2026-12-30T01:10:00Z [verified] tests run: npm test 432/432 passed; site build passed; check-build.js all passed except "0.3.0 Last updated", which needs the versioned files committed (date comes from git)
 - 2026-12-30T01:20:00Z [review-approved] engineer approved the drawn logo (FR19 concept)
 - 2026-12-30T01:20:00Z [review-approved] engineer review approved: group 2 ready to commit
+- 2026-12-30T09:00:00Z [committed] commit created: 9cb4e40 (group 2, committed by engineer)
+- 2026-12-30T09:00:00Z [pr-created] partial PR 2 opened: https://github.com/silicon-ranch-team/siliconranch-spec/pull/43
+- 2026-12-30T09:10:00Z [implementing] partial PR 2 kept open, more to come: archive at the last partial PR (PR #43 merged into feat/docs-docusaurus as d810820)
+- 2026-12-30T09:15:00Z [implementing] group 3 started on branch feat/docs-docusaurus-content
+- 2026-12-30T10:20:00Z [implementing] task complete: Task-19 local search (@easyops-cn/docusaurus-search-local, docs and pages, en/es/pt/ko)
+- 2026-12-30T10:20:00Z [implementing] task complete: Task-20 Mermaid theme and colors; diagrams in index.md, spec-driven-framework.md (Goal + Expanded view lifecycle and /srsp-apply steps) and state-machine.md
+- 2026-12-30T10:20:00Z [implementing] task complete: Task-21 content check of Next pages: Done, then Archived; partial PRs, pr-type and archive step in /srsp-apply; Node.js 22 in install steps
+- 2026-12-30T10:20:00Z [implementing] task complete: Task-22 i18n (en, es, pt-BR at /pt/, ko); site text translated
+- 2026-12-30T10:20:00Z [implementing] task complete: Task-23 tests and check-build.js checks for FR13, FR15, FR20, FR22
+- 2026-12-30T10:30:00Z [verified] tests run: npm test 450/450 passed; site build passed in 4 languages; check-build.js 75/75 passed
+- 2026-12-31T00:00:00Z [review-approved] engineer review approved: group 3 ready to commit (diagrams, search, content fixes, languages)

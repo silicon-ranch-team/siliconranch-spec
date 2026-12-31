@@ -28,6 +28,28 @@ const VERSIONS = [
   { name: 'Next', prefix: 'next/', editDir: 'docs' },
 ];
 
+// Site languages besides English, with the translated "Docs" label (FR22).
+const LOCALES = [
+  { code: 'es', path: 'es/', lang: 'es', docs: 'Documentación', label: 'Español' },
+  { code: 'pt-BR', path: 'pt/', lang: 'pt-BR', docs: 'Documentação', label: 'Português' },
+  { code: 'ko', path: 'ko/', lang: 'ko', docs: '문서', label: '한국어' },
+];
+
+// Mermaid diagrams are drawn in the browser, so the built HTML has no trace of
+// them. Each page's JS bundle holds them as mermaid components (FR15).
+function mermaidBundles(buildDir) {
+  const dir = path.join(buildDir, 'assets', 'js');
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.js'))
+    .map((f) => {
+      const text = fs.readFileSync(path.join(dir, f), 'utf-8');
+      return { file: f, text, count: (text.match(/\.mermaid,\{value:/g) || []).length };
+    })
+    .filter((b) => b.count > 0);
+}
+
 function read(buildDir, page) {
   const file = path.join(buildDir, page, 'index.html');
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf-8') : null;
@@ -109,6 +131,34 @@ function checks(buildDir, changelog = fs.readFileSync(path.join(__dirname, '..',
   add('FR14 Release Notes lists every release', releases.length > 0 && releases.every((r) => visibleText(notes).includes(r)), `releases: ${releases.join(', ')}`);
   add('FR14 Release Notes link in the top bar', notes.includes(`href="${BASE}release-notes/"`));
 
+  // FR13: search box and a search index with the CLI page's words.
+  const searchIndex = path.join(buildDir, 'search-index.json');
+  add('FR13 search index exists', fs.existsSync(searchIndex));
+  add('FR13 search index has "pre-merge" from the CLI page', fs.existsSync(searchIndex) && fs.readFileSync(searchIndex, 'utf-8').includes('pre-merge'));
+  add('FR13 search box in the top bar', /navbarSearchContainer|navbar__search/.test(read(buildDir, 'cli/') || ''));
+
+  // FR15: 5 diagrams, all in Next: Home 1, Framework Guide 3 (Goal + Expanded
+  // view lifecycle and /srsp-apply steps), State Machine 1. None in 0.3.0.
+  const bundles = mermaidBundles(buildDir);
+  const total = bundles.reduce((n, b) => n + b.count, 0);
+  const guide = bundles.find((b) => b.text.includes('gatePlan') && b.text.includes('gateTests'));
+  const machine = bundles.find((b) => b.text.includes('any stage before done'));
+  add('FR15 5 diagrams in the site, none in 0.3.0', total === 5, `found ${total}`);
+  add('FR15 Framework Guide has 3 diagrams (lifecycle and /srsp-apply steps)', guide && guide.count === 3, guide ? `found ${guide.count}` : 'not found');
+  add('FR15 State Machine has its diagram', machine && machine.count === 1);
+
+  // FR22: es, pt (pt-BR), ko with translated site text and English pages.
+  const enCli = read(buildDir, 'next/cli/') || '';
+  for (const l of LOCALES) {
+    const home = read(buildDir, l.path) || '';
+    add(`FR22 /${l.path} exists`, home !== '');
+    add(`FR22 /${l.path} lang="${l.lang}"`, home.includes(`lang="${l.lang}"`));
+    add(`FR22 /${l.path} top bar is translated`, home.includes(`>${l.docs}<`));
+    add(`FR22 /${l.path} page falls back to English`, visibleText(home).includes('Get Started'));
+    add(`FR22 /${l.path} has its search index`, fs.existsSync(path.join(buildDir, l.path, 'search-index.json')));
+    add(`FR22 language menu links to /${l.path}`, enCli.includes(`href="${BASE}${l.path}next/cli/"`) && enCli.includes(`>${l.label}<`));
+  }
+
   for (const asset of ['logo.svg', 'favicon.svg', 'social-card.png']) {
     add(`FR19 img/${asset} exists`, fs.existsSync(path.join(buildDir, 'img', asset)));
   }
@@ -134,7 +184,7 @@ function main() {
   console.log(`\n✅ All ${results.length} docs site checks passed.`);
 }
 
-module.exports = { checks, sidebarLabels, visibleText, SIDEBAR, VERSIONS };
+module.exports = { checks, sidebarLabels, visibleText, mermaidBundles, SIDEBAR, VERSIONS, LOCALES };
 
 if (require.main === module) {
   main();

@@ -4,7 +4,7 @@ This tutorial walks you through the full Silicon Ranch Spec Driven Development (
 
 ## Before You Start
 
-1. Install the CLI globally (or use `npx`):
+1. Install the CLI globally (or use `npx`). It needs Node.js 22 or later:
    ```bash
    npm install -g silicon-ranch-spec
    ```

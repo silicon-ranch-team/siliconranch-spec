@@ -30,8 +30,22 @@ module.exports = {
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
 
+  // Site languages (FR22). Only the site text is translated here; pages fall
+  // back to English until the docs-translations spec translates them.
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en', 'es', 'pt-BR', 'ko'],
+    localeConfigs: {
+      en: { label: 'English' },
+      es: { label: 'Español' },
+      'pt-BR': { label: 'Português', path: 'pt', baseUrl: '/siliconranch-spec/pt/' },
+      ko: { label: '한국어' },
+    },
+  },
+
   markdown: {
     format: 'detect',
+    mermaid: true,
     preprocessor: stripHtmlComments,
     hooks: {
       onBrokenMarkdownLinks: 'throw',
@@ -62,10 +76,51 @@ module.exports = {
     ],
   ],
 
+  themes: [
+    // Drawn diagrams from ```mermaid blocks (FR15).
+    '@docusaurus/theme-mermaid',
+    // Local search, built at build time, per version and language (FR13).
+    [
+      '@easyops-cn/docusaurus-search-local',
+      {
+        hashed: true,
+        indexDocs: true,
+        indexPages: true,
+        indexBlog: false,
+        docsRouteBasePath: '/',
+        docsDir: '../docs',
+        language: ['en', 'es', 'pt', 'ko'],
+        highlightSearchTermsOnTargetPage: true,
+        explicitSearchResultPath: true,
+      },
+    ],
+  ],
+
+  plugins: ['./src/plugins/mermaid-without-elk.js'],
+
   favicon: 'img/favicon.svg',
 
   themeConfig: {
     image: 'img/social-card.png',
+    // Diagram colors follow the site palette: orange stages, black text,
+    // purple arrows. Each diagram adds classes for outputs (teal) and gates.
+    mermaid: {
+      theme: { light: 'base', dark: 'base' },
+      options: {
+        themeVariables: {
+          primaryColor: '#fdba74',
+          primaryTextColor: '#111111',
+          primaryBorderColor: '#9a3412',
+          lineColor: '#8b5cf6',
+          secondaryColor: '#99f6e4',
+          tertiaryColor: '#ddd6fe',
+          edgeLabelBackground: '#fff7ed',
+          noteBkgColor: '#99f6e4',
+          noteTextColor: '#111111',
+          fontSize: '15px',
+        },
+      },
+    },
     colorMode: {
       defaultMode: 'light',
       disableSwitch: false,
@@ -78,6 +133,7 @@ module.exports = {
         { type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
         { to: '/release-notes/', label: 'Release Notes', position: 'left' },
         { type: 'docsVersionDropdown', position: 'right' },
+        { type: 'localeDropdown', position: 'right' },
         { href: REPO, label: 'GitHub', position: 'right' },
       ],
     },

@@ -1,0 +1,22 @@
+{
+  "link.title.Project": {
+    "message": "Projeto",
+    "description": "The title of the footer links column with title=Project in the footer"
+  },
+  "link.item.label.GitHub": {
+    "message": "GitHub",
+    "description": "The label of footer link with label=GitHub linking to https://github.com/silicon-ranch-team/siliconranch-spec"
+  },
+  "link.item.label.npm": {
+    "message": "npm",
+    "description": "The label of footer link with label=npm linking to https://www.npmjs.com/package/silicon-ranch-spec"
+  },
+  "link.item.label.Release Notes": {
+    "message": "Notas de versão",
+    "description": "The label of footer link with label=Release Notes linking to /release-notes/"
+  },
+  "copyright": {
+    "message": "Silicon Ranch Spec Driven Development. Licença MIT.",
+    "description": "The footer copyright"
+  }
+}

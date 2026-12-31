@@ -32,11 +32,11 @@ Delivery: 4 partial PRs into the parent branch `feat/docs-docusaurus` (created f
 - [x] Task-28: "Fix a typo in the docs" section; `patch-<number>` branch exception and test ← TODO-25
 
 ## Group 3 — `feat/docs-docusaurus-content` (partial PR 3): search, diagrams, content, languages
-- [ ] Task-19: Local search plugin ← TODO-14
-- [ ] Task-20: Mermaid theme and colors; rewrite the stage flows in 3 Next pages; Expanded view in the Framework Guide as 2 diagrams (lifecycle, `/srsp-apply` steps) with cycles, outputs, gates, cancel and reopen ← TODO-16, TODO-8
-- [ ] Task-21: Content check of the 10 Next pages; fix outdated text ← TODO-21
-- [ ] Task-22: i18n config, `write-translations`, translate site text (es, pt-BR, ko) ← TODO-23
-- [ ] Task-23: Tests and `check-build.js` checks for FR13, 15, 20, 22 ← TODO-12, TODO-24
+- [x] Task-19: Local search plugin ← TODO-14
+- [x] Task-20: Mermaid theme and colors; rewrite the stage flows in 3 Next pages; Expanded view in the Framework Guide as 2 diagrams (lifecycle, `/srsp-apply` steps) with cycles, outputs, gates, cancel and reopen ← TODO-16, TODO-8
+- [x] Task-21: Content check of the 10 Next pages; fix outdated text ← TODO-21
+- [x] Task-22: i18n config, `write-translations`, translate site text (es, pt-BR, ko) ← TODO-23
+- [x] Task-23: Tests and `check-build.js` checks for FR13, 15, 20, 22 ← TODO-12, TODO-24
 
 ## Group 4 — `feat/docs-docusaurus-ci-final` (partial PR 4, last): CI extras and wrap-up
 - [ ] Task-24: `tests/cli-docs.test.js` ← TODO-17
@@ -57,16 +57,16 @@ Delivery: 4 partial PRs into the parent branch `feat/docs-docusaurus` (created f
 - [ ] Verify-10: No-`mkdocs` test; `mkdocs.yml` gone; README/AGENTS/CHANGELOG updated (FR10)
 - [ ] Verify-11: Root `npm test` passes without `website/node_modules` (FR11)
 - [ ] Verify-12: Dependabot test for the `/website` entry and `docusaurus` group (FR12)
-- [ ] Verify-13: Search plugin config test; `check-build.js` finds "pre-merge" on the CLI page in the search index (FR13)
+- [x] Verify-13: Search plugin config test; `check-build.js` finds "pre-merge" on the CLI page in the search index (FR13)
 - [ ] Verify-14: `copy-changelog.js` unit test; `check-build.js` finds `/release-notes/` with `0.3.0`; sidebar and navbar link tests (FR14)
-- [ ] Verify-15: `check-build.js`: Mermaid diagrams on Next state-machine and Framework Guide (2 in the Expanded view), none on 0.3.0; a unit test checks that every stage and transition in `state-machine.md` appears in the diagrams; engineer checks the cycles, outputs and gates on the local site (FR15)
+- [x] Verify-15: `check-build.js`: Mermaid diagrams on Next state-machine and Framework Guide (2 in the Expanded view), none on 0.3.0; a unit test checks that every stage and transition in `state-machine.md` appears in the diagrams; engineer checks the cycles, outputs and gates on the local site (FR15)
 - [ ] Verify-16: `tests/cli-docs.test.js` passes, and fails on a fixture missing a command (FR16)
 - [ ] Verify-17: `external-links` unit tests; workflow test for `links.yml`; one manual run after merge to `main` (FR17)
 - [ ] Verify-18: Workflow test for the artifact; engineer opens the `docs-site` artifact with the `docs/cli.md` steps (FR18)
 - [ ] Verify-19: Config test for `image`/`favicon` files; `check-build.js` finds `og:image`; engineer approves the logo (FR19)
-- [ ] Verify-20: No "Archive/Done" in `docs/` (test); engineer reviews the content fixes (FR20)
+- [x] Verify-20: No "Archive/Done" in `docs/` (test); engineer reviews the content fixes (FR20)
 - [ ] Verify-21: Config test for `showLastUpdateTime` and `editUrl` (both versions); `check-build.js` finds "Edit this page" and "Last updated" (FR21)
-- [ ] Verify-22: i18n config and translation-file tests; `check-build.js` finds `/es/`, `/pt/`, `/ko/` with translated navbar and English page fallback (FR22)
+- [x] Verify-22: i18n config and translation-file tests; `check-build.js` finds `/es/`, `/pt/`, `/ko/` with translated navbar and English page fallback (FR22)
 - [ ] Verify-24: Naming test: `patch-1` passes, `patch-x` fails, title rule unchanged; repo test finds the "Fix a typo in the docs" section in README and the Framework Guide (FR23)
 - [ ] Verify-23: CI time of the `checks` job stays within a few minutes (NFR2), recorded from the first PR
 
