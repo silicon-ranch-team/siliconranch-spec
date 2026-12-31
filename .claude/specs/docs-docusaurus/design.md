@@ -170,15 +170,15 @@ Read the 10 Next pages against SRSP 0.3.0: the CHANGELOG 0.3.0 section, the skil
 - [x] TODO-14: Local search plugin (versions + 4 languages) ← FR13
 - [x] TODO-15: `copy-changelog.js` (prebuild/prestart) and the Release Notes navbar/footer links ← FR14
 - [x] TODO-16: Mermaid theme; rewrite the stage flows in 3 Next pages; Expanded view as 2 diagrams with loops, outputs, gates, cancel and reopen ← FR15
-- [ ] TODO-17: `tests/cli-docs.test.js` ← FR16
-- [ ] TODO-18: `check-external-links.js` + `links.yml` + tests ← FR17
-- [ ] TODO-19: Docs site section in `docs/cli.md` (artifact preview, link check) ← FR18, FR17
+- [x] TODO-17: `tests/cli-docs.test.js` ← FR16
+- [x] TODO-18: `check-external-links.js` + `links.yml` + tests ← FR17
+- [x] TODO-19: Docs site section in `docs/cli.md` (artifact preview, link check) ← FR18, FR17
 - [x] TODO-20: Logo, favicon, social card (SVG, rendered PNG) after the engineer approves the concept ← FR19
 - [x] TODO-21: Content check of the 10 Next pages; fix outdated text ← FR20
 - [x] TODO-22: `showLastUpdateTime` and the version-aware `editUrl` ← FR21
 - [x] TODO-23: i18n config (en, es, pt-BR at `/pt/`, ko), `write-translations`, translate site text ← FR22
 - [x] TODO-25: "Fix a typo in the docs" section in README and the Framework Guide; `patch-<number>` exception in `check-pr-naming.js` ← FR23
-- [ ] TODO-24: `website/scripts/check-build.js` post-build checks ← FR2, 3, 5, 6, 13, 14, 15, 19, 21, 22
+- [x] TODO-24: `website/scripts/check-build.js` post-build checks ← FR2, 3, 5, 6, 13, 14, 15, 19, 21, 22
 
 ## Testing Strategy
 

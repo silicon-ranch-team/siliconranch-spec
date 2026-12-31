@@ -226,6 +226,27 @@ describe('report.yml (FR9)', () => {
   });
 });
 
+describe('links.yml (docs-docusaurus FR17)', () => {
+  const links = load('links.yml');
+  const run = links.jobs.links.steps.map((s) => s.run || '').join('\n');
+
+  it('runs weekly and on demand, never on PRs or pushes', () => {
+    assert.strictEqual(links.on.schedule[0].cron, '0 14 * * 1');
+    assert.ok('workflow_dispatch' in links.on, 'no workflow_dispatch');
+    assert.ok(!('pull_request' in links.on) && !('push' in links.on), 'must not run on PRs or pushes');
+  });
+
+  it('checks the links in docs/, README.md and CHANGELOG.md', () => {
+    assert.match(run, /node \.github\/scripts\/check-external-links\.js docs README\.md CHANGELOG\.md/);
+  });
+
+  it('only reads the repo, with Node from package.json', () => {
+    assert.deepStrictEqual(links.permissions, { contents: 'read' });
+    const node = links.jobs.links.steps.find((s) => (s.uses || '').startsWith('actions/setup-node'));
+    assert.strictEqual(node.with['node-version-file'], 'package.json');
+  });
+});
+
 describe('release-tag.yml (FR17)', () => {
   const tagWf = load('release-tag.yml');
   const runs = tagWf.jobs['release-tag'].steps.map((s) => s.run).filter(Boolean);

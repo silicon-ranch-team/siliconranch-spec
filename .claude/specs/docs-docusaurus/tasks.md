@@ -39,36 +39,36 @@ Delivery: 4 partial PRs into the parent branch `feat/docs-docusaurus` (created f
 - [x] Task-23: Tests and `check-build.js` checks for FR13, 15, 20, 22 ← TODO-12, TODO-24
 
 ## Group 4 — `feat/docs-docusaurus-ci-final` (partial PR 4, last): CI extras and wrap-up
-- [ ] Task-24: `tests/cli-docs.test.js` ← TODO-17
-- [ ] Task-25: `check-external-links.js`, `links.yml`, tests ← TODO-18
-- [ ] Task-26: Docs site section in `docs/cli.md` ← TODO-19
-- [ ] Task-27: Final CHANGELOG entry; full `npm test` and site build ← TODO-11, TODO-12
+- [x] Task-24: `tests/cli-docs.test.js` ← TODO-17
+- [x] Task-25: `check-external-links.js`, `links.yml`, tests ← TODO-18
+- [x] Task-26: Docs site section in `docs/cli.md` ← TODO-19
+- [x] Task-27: Final CHANGELOG entry; full `npm test` and site build ← TODO-11, TODO-12
 
 ## Verification Tasks
-- [ ] Verify-1: `npm ci && npm run build` in `website/` passes on CI (Node 22); `npm pack` at the root lists no `website/` files; root `package.json` has no new dependencies (FR1, NFR1)
-- [ ] Verify-2: Config test (format, preprocessor, docs path) and `check-build.js`: the CLI page hides the `required-checks` comments and shows `<spec-name>` and `${{` (FR2)
-- [ ] Verify-3: Sidebar test (Next and 0.3.0 order and labels) and built-HTML order check (FR3)
-- [ ] Verify-4: Config test for the 3 `throw` settings; manual: a branch with a link to a missing page fails `checks`, evidence recorded (FR4)
-- [ ] Verify-5: Config test for `url`/`baseUrl`/`trailingSlash`; `check-build.js` finds `/index.html`, `/cli/`, `/next/cli/` (FR5)
-- [ ] Verify-6: `versions.json` test; 0.3.0 copy equals tag `v0.3.0` (test); `check-build.js` finds the dropdown and the Next banner (FR6)
-- [ ] Verify-7: `hasDocsVersion` unit test; README and AGENTS name the `docs:version` step (repo-files test) (FR7)
-- [ ] Verify-8: Contrast test on `custom.css` (≥ 4.5 in both modes); manual visual check of both modes on the `docs-site` artifact (FR8, NFR3)
+- [x] Verify-1: `npm ci && npm run build` in `website/` passes on CI (Node 22); `npm pack` at the root lists no `website/` files; root `package.json` has no new dependencies (FR1, NFR1)
+- [x] Verify-2: Config test (format, preprocessor, docs path) and `check-build.js`: the CLI page hides the `required-checks` comments and shows `<spec-name>` and `${{` (FR2)
+- [x] Verify-3: Sidebar test (Next and 0.3.0 order and labels) and built-HTML order check (FR3)
+- [x] Verify-4: Config test for the 3 `throw` settings; manual: a branch with a link to a missing page fails `checks`, evidence recorded (FR4)
+- [x] Verify-5: Config test for `url`/`baseUrl`/`trailingSlash`; `check-build.js` finds `/index.html`, `/cli/`, `/next/cli/` (FR5)
+- [x] Verify-6: `versions.json` test; 0.3.0 copy equals tag `v0.3.0` (test); `check-build.js` finds the dropdown and the Next banner (FR6)
+- [x] Verify-7: `hasDocsVersion` unit test; README and AGENTS name the `docs:version` step (repo-files test) (FR7)
+- [x] Verify-8: Contrast test on `custom.css` (≥ 4.5 in both modes); manual visual check of both modes on the `docs-site` artifact (FR8, NFR3)
 - [ ] Verify-9: Workflow tests for `docs.yml` and the `checks` job; after the final merge, Next is live on GitHub Pages from `development` (FR9)
-- [ ] Verify-10: No-`mkdocs` test; `mkdocs.yml` gone; README/AGENTS/CHANGELOG updated (FR10)
-- [ ] Verify-11: Root `npm test` passes without `website/node_modules` (FR11)
-- [ ] Verify-12: Dependabot test for the `/website` entry and `docusaurus` group (FR12)
+- [x] Verify-10: No-`mkdocs` test; `mkdocs.yml` gone; README/AGENTS/CHANGELOG updated (FR10)
+- [x] Verify-11: Root `npm test` passes without `website/node_modules` (FR11)
+- [x] Verify-12: Dependabot test for the `/website` entry and `docusaurus` group (FR12)
 - [x] Verify-13: Search plugin config test; `check-build.js` finds "pre-merge" on the CLI page in the search index (FR13)
-- [ ] Verify-14: `copy-changelog.js` unit test; `check-build.js` finds `/release-notes/` with `0.3.0`; sidebar and navbar link tests (FR14)
+- [x] Verify-14: `copy-changelog.js` unit test; `check-build.js` finds `/release-notes/` with `0.3.0`; sidebar and navbar link tests (FR14)
 - [x] Verify-15: `check-build.js`: Mermaid diagrams on Next state-machine and Framework Guide (2 in the Expanded view), none on 0.3.0; a unit test checks that every stage and transition in `state-machine.md` appears in the diagrams; engineer checks the cycles, outputs and gates on the local site (FR15)
-- [ ] Verify-16: `tests/cli-docs.test.js` passes, and fails on a fixture missing a command (FR16)
+- [x] Verify-16: `tests/cli-docs.test.js` passes, and fails on a fixture missing a command (FR16)
 - [ ] Verify-17: `external-links` unit tests; workflow test for `links.yml`; one manual run after merge to `main` (FR17)
 - [ ] Verify-18: Workflow test for the artifact; engineer opens the `docs-site` artifact with the `docs/cli.md` steps (FR18)
-- [ ] Verify-19: Config test for `image`/`favicon` files; `check-build.js` finds `og:image`; engineer approves the logo (FR19)
+- [x] Verify-19: Config test for `image`/`favicon` files; `check-build.js` finds `og:image`; engineer approves the logo (FR19)
 - [x] Verify-20: No "Archive/Done" in `docs/` (test); engineer reviews the content fixes (FR20)
-- [ ] Verify-21: Config test for `showLastUpdateTime` and `editUrl` (both versions); `check-build.js` finds "Edit this page" and "Last updated" (FR21)
+- [x] Verify-21: Config test for `showLastUpdateTime` and `editUrl` (both versions); `check-build.js` finds "Edit this page" and "Last updated" (FR21)
 - [x] Verify-22: i18n config and translation-file tests; `check-build.js` finds `/es/`, `/pt/`, `/ko/` with translated navbar and English page fallback (FR22)
-- [ ] Verify-24: Naming test: `patch-1` passes, `patch-x` fails, title rule unchanged; repo test finds the "Fix a typo in the docs" section in README and the Framework Guide (FR23)
-- [ ] Verify-23: CI time of the `checks` job stays within a few minutes (NFR2), recorded from the first PR
+- [x] Verify-24: Naming test: `patch-1` passes, `patch-x` fails, title rule unchanged; repo test finds the "Fix a typo in the docs" section in README and the Framework Guide (FR23)
+- [x] Verify-23: CI time of the `checks` job stays within a few minutes (NFR2), recorded from the first PR
 
 ## Review / Release Tasks
 - [x] Engineer approves the color palette (design Theme table) before Task-16
