@@ -6,15 +6,19 @@ A spec-driven development framework for Claude Code projects. Every change start
 
 This framework guides a software development spec through its entire lifecycle:
 
-```text
-Spec → Explore → Propose → Apply → Archive/Done
+```mermaid
+flowchart LR
+  spec["Spec<br/>/srsp-start"] --> explore["Explore<br/>/srsp-explore"]
+  explore --> propose["Propose<br/>/srsp-propose"]
+  propose --> apply["Apply<br/>/srsp-apply"]
+  apply --> finish["Done, then Archived<br/>/srsp-archive"]
 ```
 
 At every stage, Claude presents the generated artifact and asks for explicit engineer approval. If the output is not good enough, the engineer can refine it in a loop until it meets the acceptance criteria.
 
 ## Get Started
 
-1. Install the CLI: `npm install -g silicon-ranch-spec`
+1. Install the CLI (needs Node.js 22 or later): `npm install -g silicon-ranch-spec`
 2. Initialize a project: `srsp init`
 3. Create a spec: `srsp start my-feature`
 4. Run `/srsp-explore` in Claude Code to clarify the spec.

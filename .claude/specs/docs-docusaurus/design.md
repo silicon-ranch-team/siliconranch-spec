@@ -27,7 +27,8 @@ website/
   src/css/custom.css           # theme colors (light + dark)
   src/pages/release-notes.md   # generated from ../CHANGELOG.md before each build (gitignored)
   static/img/logo.svg, favicon.svg, favicon.ico, social-card.png
-  i18n/{es,pt-BR,ko}/          # translated site text (write-translations output)
+  i18n/{es,pt,ko}/             # translated site text (write-translations output; pt-BR files live in i18n/pt)
+  src/plugins/mermaid-without-elk.js  # maps the optional ELK layout import to an empty module
   scripts/copy-changelog.js    # prebuild: CHANGELOG.md -> src/pages/release-notes.md
   scripts/check-build.js       # post-build checks on website/build (FR2, 3, 5, 6, 13, 14, 15, 19, 21, 22)
   scripts/render-social-card.js# one-off: social-card.svg -> social-card.png (resvg)
@@ -166,16 +167,16 @@ Read the 10 Next pages against SRSP 0.3.0: the CHANGELOG 0.3.0 section, the skil
 - [x] TODO-11: Delete `mkdocs.yml`; update README, AGENTS, CHANGELOG ← FR10
 - [ ] TODO-12: `tests/docs-site.test.js`; update workflow and repo-files tests; remove the `mkdocs.yml` test ← FR11
 - [x] TODO-13: Dependabot `/website` entry with the `docusaurus` group ← FR12
-- [ ] TODO-14: Local search plugin (versions + 4 languages) ← FR13
+- [x] TODO-14: Local search plugin (versions + 4 languages) ← FR13
 - [x] TODO-15: `copy-changelog.js` (prebuild/prestart) and the Release Notes navbar/footer links ← FR14
-- [ ] TODO-16: Mermaid theme; rewrite the stage flows in 3 Next pages; Expanded view as 2 diagrams with loops, outputs, gates, cancel and reopen ← FR15
+- [x] TODO-16: Mermaid theme; rewrite the stage flows in 3 Next pages; Expanded view as 2 diagrams with loops, outputs, gates, cancel and reopen ← FR15
 - [ ] TODO-17: `tests/cli-docs.test.js` ← FR16
 - [ ] TODO-18: `check-external-links.js` + `links.yml` + tests ← FR17
 - [ ] TODO-19: Docs site section in `docs/cli.md` (artifact preview, link check) ← FR18, FR17
 - [x] TODO-20: Logo, favicon, social card (SVG, rendered PNG) after the engineer approves the concept ← FR19
-- [ ] TODO-21: Content check of the 10 Next pages; fix outdated text ← FR20
+- [x] TODO-21: Content check of the 10 Next pages; fix outdated text ← FR20
 - [x] TODO-22: `showLastUpdateTime` and the version-aware `editUrl` ← FR21
-- [ ] TODO-23: i18n config (en, es, pt-BR at `/pt/`, ko), `write-translations`, translate site text ← FR22
+- [x] TODO-23: i18n config (en, es, pt-BR at `/pt/`, ko), `write-translations`, translate site text ← FR22
 - [x] TODO-25: "Fix a typo in the docs" section in README and the Framework Guide; `patch-<number>` exception in `check-pr-naming.js` ← FR23
 - [ ] TODO-24: `website/scripts/check-build.js` post-build checks ← FR2, 3, 5, 6, 13, 14, 15, 19, 21, 22
 
@@ -207,5 +208,6 @@ The root `npm test` (`node:test`) must run without `website/node_modules`. It re
 
 ## Refinement Notes
 <!-- appended during refinement -->
+- 2026-12-30 group 3: the Mermaid theme's build still tried to load the optional `@mermaid-js/layout-elk` package, so a small local plugin (`src/plugins/mermaid-without-elk.js`) maps it to an empty module; the diagrams use the default layout. The search plugin needs `docsDir: '../docs'`. Portuguese needs `localeConfigs['pt-BR'].baseUrl: '/siliconranch-spec/pt/'` for the `/pt/` address; `path: 'pt'` only names the `i18n/pt` folder. Diagrams are drawn in the browser, so `check-build.js` counts them in the page bundles (5 in Next, none in 0.3.0). The cancel transitions are drawn once, from an "Any stage" node; the unit test accepts that for every `-> cancelled` transition.
 - 2026-12-30 group 2: palette approved; 0.3.0 copy keeps the release except the customizable wording; FR23 added (TODO-25).
 - 2026-12-29 review of group 1: FR15 expanded. The Expanded view becomes a lifecycle diagram and an `/srsp-apply` diagram, showing cycles, outputs, gates, cancel and reopen.

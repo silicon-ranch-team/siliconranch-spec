@@ -32,36 +32,59 @@ This document is the single source of truth for the Silicon Ranch Spec Driven De
 
 ## Allowed Transitions
 
+```mermaid
+flowchart TD
+  submitted --> exploring
+  exploring --> proposal_draft["proposal-draft"]
+  proposal_draft --> proposal_approved["proposal-approved"]
+  proposal_approved --> implementing
+  implementing --> verified
+  verified -->|"review requested changes"| implementing
+  verified --> review_approved["review-approved"]
+  review_approved --> committed
+  committed --> pr_created["pr-created"]
+  pr_created -->|"partial PR, more parts to come"| implementing
+  pr_created --> applied
+  applied --> done
+  done --> archived
+  anyStage(["any stage before done"]) -.->|"cancel"| cancelled
+  done -.->|"reopen"| reopened
+  archived -.->|"reopen"| reopened
+  cancelled -.->|"reopen"| reopened
+  reopened -.-> submitted
+  reopened -.-> exploring
+
+  classDef stage fill:#fdba74,stroke:#9a3412,color:#111111
+  classDef side fill:#f5f5f5,stroke:#525252,color:#111111
+  class submitted,exploring,proposal_draft,proposal_approved,implementing,verified,review_approved,committed,pr_created,applied,done,archived stage
+  class anyStage,cancelled,reopened side
+```
+
+The same transitions as a list:
+
 ```text
-submitted
-  -> exploring
-       -> proposal-draft
-            -> proposal-approved
-                 -> implementing
-                      -> verified
-                           -> review-approved
-                                -> committed
-                                     -> pr-created
-                                          -> applied
-                                               -> done / archived / cancelled
+submitted -> exploring
+exploring -> proposal-draft
+proposal-draft -> proposal-approved
+proposal-approved -> implementing
+implementing -> verified
+verified -> review-approved
+verified -> implementing (on review-requested changes)
+review-approved -> committed
+committed -> pr-created
+pr-created -> applied
+pr-created -> implementing (partial PR, more parts to come)
+applied -> done
+done -> archived
 
 exploring -> cancelled
 proposal-draft -> cancelled
 proposal-approved -> cancelled
-implementing -> verified
 implementing -> cancelled
-verified -> review-approved
-verified -> implementing (on review-requested changes)
 verified -> cancelled
-review-approved -> committed
 review-approved -> cancelled
-committed -> pr-created
 committed -> cancelled
-pr-created -> applied
-pr-created -> implementing (partial PR, more parts to come)
 pr-created -> cancelled
-applied -> done
-done -> archived
 applied -> cancelled
 
 # Final stages can be reopened (via /srsp-reopen)

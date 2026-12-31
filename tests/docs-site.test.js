@@ -376,3 +376,209 @@ describe('typo fixes from readers (FR23)', () => {
     });
   }
 });
+
+describe('docs search (FR13)', () => {
+  const search = (config.themes || []).find((t) => Array.isArray(t) && t[0] === '@easyops-cn/docusaurus-search-local');
+
+  it('uses the local search plugin on the docs in docs/ and the pages', () => {
+    assert.ok(search, 'the local search theme is missing');
+    const options = search[1];
+    assert.strictEqual(options.indexDocs, true);
+    assert.strictEqual(options.indexPages, true);
+    assert.strictEqual(options.docsDir, '../docs');
+    assert.strictEqual(options.docsRouteBasePath, '/');
+  });
+
+  it('indexes the 4 site languages', () => {
+    assert.deepStrictEqual(search[1].language, ['en', 'es', 'pt', 'ko']);
+  });
+});
+
+// Stage names from the transition list in docs/state-machine.md.
+function transitionList() {
+  const text = read('docs/state-machine.md');
+  const section = text.slice(text.indexOf('The same transitions as a list:'));
+  const block = section.slice(section.indexOf('```text') + 7, section.indexOf('```', section.indexOf('```text') + 7));
+  return block
+    .split('\n')
+    .map((line) => line.match(/^([a-z-]+) -> ([a-z-]+)/))
+    .filter(Boolean)
+    .map(([, from, to]) => [from, to]);
+}
+
+// Edges of the ```mermaid flowcharts in a page. Node ids use _ for -.
+// Lines that only attach an output note (-.- with no arrow) are not edges.
+function mermaidEdges(file) {
+  const blocks = read(file).match(/```mermaid\n([\s\S]*?)```/g) || [];
+  const edges = [];
+  for (const block of blocks) {
+    for (const line of block.split('\n')) {
+      const m = line.match(/^\s*(\w+)(?:\[[^\]]*\]+|\{[^}]*\}|\(\[[^\]]*\]\))?\s*(-->|-\.->)\s*(?:\|"[^"]*"\|\s*)?(\w+)/);
+      if (m) edges.push([m[1], m[3]]);
+    }
+  }
+  return edges;
+}
+
+// True when `to` can be reached from `from` through gate or helper nodes only.
+function reachable(edges, stages, from, to) {
+  const seen = new Set([from]);
+  const queue = [from];
+  while (queue.length) {
+    const node = queue.shift();
+    for (const [a, b] of edges) {
+      if (a !== node) continue;
+      if (b === to) return true;
+      if (!stages.has(b) && !seen.has(b)) {
+        seen.add(b);
+        queue.push(b);
+      }
+    }
+  }
+  return false;
+}
+
+describe('drawn diagrams (FR15)', () => {
+  const id = (stage) => stage.replace(/-/g, '_');
+  const transitions = transitionList();
+  const stages = new Set(transitions.flat().map(id));
+
+  it('turns on Mermaid for Markdown pages', () => {
+    assert.strictEqual(config.markdown.mermaid, true);
+    assert.ok((config.themes || []).includes('@docusaurus/theme-mermaid'));
+    assert.ok((config.plugins || []).includes('./src/plugins/mermaid-without-elk.js'));
+    assert.ok(fs.existsSync(path.join(WEBSITE, 'src', 'plugins', 'mermaid-without-elk.js')));
+  });
+
+  it('draws the stage flows in the 3 Next pages, with no text arrows left', () => {
+    for (const [file, count] of [['docs/index.md', 1], ['docs/spec-driven-framework.md', 3], ['docs/state-machine.md', 1]]) {
+      const text = read(file);
+      assert.strictEqual((text.match(/```mermaid/g) || []).length, count, `${file} should have ${count} diagram(s)`);
+      assert.ok(!/Spec → Explore/.test(text), `${file} still has the text flow`);
+    }
+    assert.ok(!/^\s+-> exploring$/m.test(read('docs/spec-driven-framework.md')), 'the text Expanded view is still there');
+  });
+
+  it('reads a transition list with every stage', () => {
+    assert.ok(transitions.length >= 25, `found ${transitions.length} transitions`);
+    for (const s of ['submitted', 'proposal-approved', 'pr-created', 'applied', 'done', 'archived', 'cancelled', 'reopened']) {
+      assert.ok(stages.has(id(s)), `stage ${s} missing from the list`);
+    }
+  });
+
+  it('shows every transition of state-machine.md in the Framework Guide Expanded view', () => {
+    const edges = mermaidEdges('docs/spec-driven-framework.md');
+    const missing = transitions.filter(([from, to]) => {
+      // "Cancel" is drawn once, from an "Any stage" node.
+      if (to === 'cancelled') return !reachable(edges, stages, 'anyStage', 'cancelled');
+      return !reachable(edges, stages, id(from), id(to));
+    });
+    assert.deepStrictEqual(missing, []);
+  });
+
+  it('shows every transition in the State Machine diagram', () => {
+    const edges = mermaidEdges('docs/state-machine.md');
+    const missing = transitions.filter(([from, to]) =>
+      to === 'cancelled' ? !reachable(edges, stages, 'anyStage', 'cancelled') : !reachable(edges, stages, id(from), id(to)),
+    );
+    assert.deepStrictEqual(missing, []);
+  });
+
+  it('shows the loops, outputs, and gates in the Expanded view', () => {
+    const text = read('docs/spec-driven-framework.md');
+    for (const words of [
+      'Refine proposal, design or tasks',
+      'No: fix, review blocked',
+      'Request changes',
+      'More partial PRs to come',
+      'Testing Strategy and',
+      'srsp pre-merge',
+      'srsp pr-type',
+      'proposal.md, design.md, tasks.md',
+      'commit-hash',
+      'test-result',
+      '.claude/specs/archive/',
+      '/srsp-reopen',
+    ]) {
+      assert.ok(text.includes(words), `Expanded view is missing "${words}"`);
+    }
+    assert.match(text, /How to read it: orange boxes are stages/);
+  });
+
+  it('keeps the 0.3.0 pages as released, with no diagrams', () => {
+    const dir = path.join(WEBSITE, 'versioned_docs', 'version-0.3.0');
+    for (const file of fs.readdirSync(dir)) {
+      assert.ok(!fs.readFileSync(path.join(dir, file), 'utf-8').includes('```mermaid'), `${file} has a diagram`);
+    }
+  });
+});
+
+describe('Next pages match SRSP 0.3.0 (FR20)', () => {
+  const pages = fs.readdirSync(path.join(ROOT, 'docs')).filter((f) => f.endsWith('.md'));
+
+  it('says "Done, then Archived", never "Archive/Done"', () => {
+    for (const page of pages) {
+      const text = read(`docs/${page}`);
+      assert.ok(!/Archive\/Done|done \/ archived/i.test(text), `docs/${page} has the old wording`);
+    }
+    assert.match(read('docs/index.md'), /Done, then Archived/);
+  });
+
+  it('names Node.js 22 in the install steps', () => {
+    assert.match(read('docs/index.md'), /Node\.js 22 or later/);
+    assert.match(read('docs/tutorial.md'), /Node\.js 22 or later/);
+  });
+
+  it('describes partial PRs and the archive step in /srsp-apply', () => {
+    const text = read('docs/spec-driven-framework.md');
+    assert.match(text, /Uses `srsp pr-type` to tell a regular PR from a partial PR/);
+    assert.match(text, /Ends by running `\/srsp-archive` \(Done, then Archived\)/);
+  });
+});
+
+describe('site languages (FR22)', () => {
+  const LOCALE_DIRS = { es: 'es', 'pt-BR': 'pt', ko: 'ko' };
+  const i18nFile = (dir, file) => JSON.parse(fs.readFileSync(path.join(WEBSITE, 'i18n', dir, file), 'utf-8'));
+
+  it('has English, Spanish, Portuguese at /pt/, and Korean', () => {
+    assert.strictEqual(config.i18n.defaultLocale, 'en');
+    assert.deepStrictEqual(config.i18n.locales, ['en', 'es', 'pt-BR', 'ko']);
+    const pt = config.i18n.localeConfigs['pt-BR'];
+    assert.strictEqual(pt.path, 'pt');
+    assert.strictEqual(pt.baseUrl, `${config.baseUrl}pt/`);
+  });
+
+  it('has a language menu in the top bar', () => {
+    assert.ok(config.themeConfig.navbar.items.some((i) => i.type === 'localeDropdown'));
+  });
+
+  for (const [locale, dir] of Object.entries(LOCALE_DIRS)) {
+    it(`translates the site text for ${locale}`, () => {
+      const navbar = i18nFile(dir, 'docusaurus-theme-classic/navbar.json');
+      const footer = i18nFile(dir, 'docusaurus-theme-classic/footer.json');
+      const docs = i18nFile(dir, 'docusaurus-plugin-content-docs/current.json');
+      const v030 = i18nFile(dir, 'docusaurus-plugin-content-docs/version-0.3.0.json');
+      const code = i18nFile(dir, 'code.json');
+      assert.notStrictEqual(navbar['item.label.Docs'].message, 'Docs');
+      assert.notStrictEqual(navbar['item.label.Release Notes'].message, 'Release Notes');
+      assert.notStrictEqual(footer['link.title.Project'].message, 'Project');
+      assert.notStrictEqual(docs['version.label'].message, 'Next');
+      assert.strictEqual(v030['version.label'].message, '0.3.0');
+      for (const key of Object.keys(docs).filter((k) => k.startsWith('sidebar.'))) {
+        if (/\.(Tutorial|CLI)$/.test(key)) continue; // same word in these languages
+        if (locale === 'ko' || !/Tutorial/.test(key)) {
+          assert.notStrictEqual(docs[key].message, key.split('.').pop(), `${locale} ${key} is not translated`);
+          assert.strictEqual(v030[key].message, docs[key].message, `${locale} ${key} differs between versions`);
+        }
+      }
+      assert.notStrictEqual(code['theme.SearchBar.label'].message, 'Search');
+      assert.notStrictEqual(code['theme.SearchPage.noResultsText'].message, 'No documents were found');
+    });
+  }
+
+  it('leaves the pages in English until the docs-translations spec', () => {
+    for (const dir of Object.values(LOCALE_DIRS)) {
+      assert.ok(!fs.existsSync(path.join(WEBSITE, 'i18n', dir, 'docusaurus-plugin-content-docs', 'current')), `${dir} has translated pages`);
+    }
+  });
+});

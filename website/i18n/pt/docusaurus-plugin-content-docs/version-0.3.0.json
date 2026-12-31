@@ -1,0 +1,50 @@
+{
+  "version.label": {
+    "message": "0.3.0",
+    "description": "The label for version 0.3.0"
+  },
+  "sidebar.docs.link.Release Notes": {
+    "message": "Notas de versão",
+    "description": "The label for link 'Release Notes' in sidebar 'docs', linking to '/release-notes/'"
+  },
+  "sidebar.docs.doc.Home": {
+    "message": "Início",
+    "description": "The label for the doc item 'Home' in sidebar 'docs', linking to the doc index"
+  },
+  "sidebar.docs.doc.Tutorial": {
+    "message": "Tutorial",
+    "description": "The label for the doc item 'Tutorial' in sidebar 'docs', linking to the doc tutorial"
+  },
+  "sidebar.docs.doc.Framework Guide": {
+    "message": "Guia do framework",
+    "description": "The label for the doc item 'Framework Guide' in sidebar 'docs', linking to the doc spec-driven-framework"
+  },
+  "sidebar.docs.doc.State Machine": {
+    "message": "Máquina de estados",
+    "description": "The label for the doc item 'State Machine' in sidebar 'docs', linking to the doc state-machine"
+  },
+  "sidebar.docs.doc.Maturity Model": {
+    "message": "Modelo de maturidade",
+    "description": "The label for the doc item 'Maturity Model' in sidebar 'docs', linking to the doc maturity"
+  },
+  "sidebar.docs.doc.Drift Detection": {
+    "message": "Detecção de divergências",
+    "description": "The label for the doc item 'Drift Detection' in sidebar 'docs', linking to the doc sync"
+  },
+  "sidebar.docs.doc.Traceability": {
+    "message": "Rastreabilidade",
+    "description": "The label for the doc item 'Traceability' in sidebar 'docs', linking to the doc coverage"
+  },
+  "sidebar.docs.doc.Reopening Specs": {
+    "message": "Reabrir specs",
+    "description": "The label for the doc item 'Reopening Specs' in sidebar 'docs', linking to the doc reopen"
+  },
+  "sidebar.docs.doc.Spec Reports": {
+    "message": "Relatórios de specs",
+    "description": "The label for the doc item 'Spec Reports' in sidebar 'docs', linking to the doc report"
+  },
+  "sidebar.docs.doc.CLI": {
+    "message": "CLI",
+    "description": "The label for the doc item 'CLI' in sidebar 'docs', linking to the doc cli"
+  }
+}

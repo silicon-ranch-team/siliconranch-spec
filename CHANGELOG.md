@@ -13,12 +13,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A new look: light orange with teal-green and purple accents, a light/dark toggle, an SRSP logo, a browser tab icon, and an image for shared links.
 - A "Fix a typo in the docs" section: anyone can fix a page with **Edit this page** and a pull request.
 - Release step `npm run docs:version X.Y.Z`; `Release Check` fails if `website/versions.json` does not list the release version.
+- Search on the docs site, for the version you are reading.
+- Drawn diagrams in the Next docs: the stage flows, plus two diagrams in the Framework Guide's Expanded view that show the full lifecycle and the `/srsp-apply` steps, with their loops, outputs, gates, Cancel and Reopen.
+- The docs site is in English, Spanish, Portuguese (`/pt/`) and Korean. Menus, sidebar and search are translated; pages stay in English for now.
 
 ### Changed
 - The PR naming check accepts `patch-<number>` branches, the name GitHub gives a branch made with **Edit this page**.
 - The documentation site is built with Docusaurus instead of MkDocs, from the same `docs/` pages, at the same address and page paths. It lives in `website/` with its own `package.json`, so the `silicon-ranch-spec` package gains no dependencies. Preview it with `npm run docs:start`.
 - CI builds the docs site with Node on every PR and saves it as a `docs-site` download; Python is no longer needed. Broken links still fail the build.
 - The docs site is also published from `development`.
+- The Next docs match SRSP 0.3.0: "Done, then Archived" in the flows, partial PRs and the archive step in `/srsp-apply`, and Node.js 22 in the install steps.
 
 ### Removed
 - `mkdocs.yml`.

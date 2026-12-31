@@ -6,25 +6,88 @@ A spec-driven development framework for Claude Code projects. Every change start
 
 Guide every software spec through its full lifecycle:
 
-```text
-Spec → Explore → Propose → Apply → Archive/Done
+```mermaid
+flowchart LR
+  spec["Spec<br/>/srsp-start"] --> explore["Explore<br/>/srsp-explore"]
+  explore --> propose["Propose<br/>/srsp-propose"]
+  propose --> apply["Apply<br/>/srsp-apply"]
+  apply --> finish["Done, then Archived<br/>/srsp-archive"]
 ```
 
-Expanded view:
+### Expanded view
 
-```text
-submitted
-   -> exploring
-        -> proposal-draft
-             -> proposal-approved
-                  -> implementing
-                       -> verified
-                            -> review-approved
-                                 -> committed
-                                      -> pr-created
-                                           -> applied
-                                                -> done / archived / cancelled
+The full lifecycle of a spec:
+
+```mermaid
+flowchart TD
+  submitted["submitted"] --> exploring["exploring"]
+  submitted -.- outSpec["spec.md"]
+  exploring -->|"answer questions, refine"| exploring
+  exploring -.- outDraft["proposal.md draft"]
+  exploring --> proposal_draft["proposal-draft"]
+  proposal_draft -->|"Refine proposal, design or tasks"| proposal_draft
+  proposal_draft -.- outPlan["proposal.md, design.md, tasks.md"]
+  proposal_draft --> gatePlan{"Testing Strategy and<br/>verification tasks?"}
+  gatePlan -->|"No: approval blocked"| proposal_draft
+  gatePlan -->|"Yes: engineer accepts"| proposal_approved["proposal-approved"]
+  proposal_approved --> applySteps[["/srsp-apply steps<br/>(next diagram)"]]
+  applySteps --> applied["applied"]
+  applied --> gateArchive{"Engineer chooses<br/>Done and archive?"}
+  gateArchive -->|"Yes"| done["done"]
+  done --> archived["archived"]
+  archived -.- outArchive["spec moved to<br/>.claude/specs/archive/"]
+  archived --> gateMerge{"srsp pre-merge:<br/>Done and Archived?"}
+  gateMerge -->|"No: merge blocked"| applied
+  gateMerge -->|"Yes"| merged(["PR can be merged"])
+  anyStage(["Any stage"]) -.->|"Cancel: engineer confirms"| cancelled["cancelled"]
+  done -.->|"/srsp-reopen"| reopened["reopened"]
+  archived -.->|"/srsp-reopen"| reopened
+  cancelled -.->|"/srsp-reopen"| reopened
+  reopened -.-> submitted
+  reopened -.-> exploring
+
+  classDef stage fill:#fdba74,stroke:#9a3412,color:#111111
+  classDef output fill:#99f6e4,stroke:#0f766e,color:#111111
+  classDef gate fill:#ddd6fe,stroke:#6d28d9,color:#111111
+  classDef side fill:#f5f5f5,stroke:#525252,color:#111111
+  class submitted,exploring,proposal_draft,proposal_approved,applied,done,archived stage
+  class outSpec,outDraft,outPlan,outArchive output
+  class gatePlan,gateArchive,gateMerge gate
+  class anyStage,cancelled,reopened,applySteps,merged side
 ```
+
+The `/srsp-apply` steps, from an approved proposal to `applied`:
+
+```mermaid
+flowchart TD
+  proposal_approved["proposal-approved"] --> implementing["implementing"]
+  implementing -.- outCode["code and tests"]
+  implementing --> gateTests{"Tests pass?"}
+  gateTests -->|"No: fix, review blocked"| implementing
+  gateTests -->|"Yes"| verified["verified"]
+  verified -.- outResult["test-result in spec.md"]
+  verified --> gateReview{"Engineer review"}
+  gateReview -->|"Request changes"| implementing
+  gateReview -->|"Approve"| review_approved["review-approved"]
+  review_approved --> gateCommit{"Engineer commits?"}
+  gateCommit -->|"Yes"| committed["committed"]
+  committed -.- outHash["commit-hash"]
+  committed --> gatePr{"Engineer opens PR?"}
+  gatePr -->|"Yes"| pr_created["pr-created"]
+  pr_created -.- outPr["pr-url, and a partial PR<br/>entry in the Decision Log"]
+  pr_created --> gateType{"srsp pr-type:<br/>last partial PR?"}
+  gateType -->|"More partial PRs to come"| implementing
+  gateType -->|"Regular PR or last partial PR"| applied["applied"]
+
+  classDef stage fill:#fdba74,stroke:#9a3412,color:#111111
+  classDef output fill:#99f6e4,stroke:#0f766e,color:#111111
+  classDef gate fill:#ddd6fe,stroke:#6d28d9,color:#111111
+  class proposal_approved,implementing,verified,review_approved,committed,pr_created,applied stage
+  class outCode,outResult,outHash,outPr output
+  class gateTests,gateReview,gateCommit,gatePr,gateType gate
+```
+
+How to read it: orange boxes are stages, teal boxes are what a stage produces, and purple diamonds are gates, where the flow stops until the check passes or the engineer decides. Dashed arrows are Cancel and Reopen.
 
 At every stage, Claude presents the artifact and asks for explicit user approval. If the output is not good enough, the user can refine it in a loop until it meets the acceptance criteria.
 
@@ -235,12 +298,14 @@ The framework is designed to be used sequentially. Each command produces or refi
    - Records every decision in `spec.md`.
 
 4. **`/srsp-apply`** — Implement, verify, review, commit, and open a PR.
-   - Resumes from the current sub-stage (`proposal-approved`, `implementing`, `verified`, `review-approved`, `committed`, or `pr-created`).
+   - Resumes from the current sub-stage (`proposal-approved`, `implementing`, `verified`, `review-approved`, `committed`, `pr-created`, or `applied`).
    - Implements tasks from `tasks.md` and checks them off.
    - Expects the engineer to create or update tests as part of implementation; SRSP runs tests live and records a short summary in `spec.md` only.
    - Presents changes for explicit engineer review approval.
    - Commits and creates a PR **only after** engineer confirmation.
    - Records commit hash and PR URL in `spec.md`.
+   - Uses `srsp pr-type` to tell a regular PR from a partial PR. After a partial PR with more parts to come, the spec goes back to `implementing`; every partial PR link is kept in the Decision Log.
+   - Ends by running `/srsp-archive` (Done, then Archived) on the PR branch: in a regular PR once it is open, and in a partial PR series only once, at the last partial PR.
    - Updates `spec.md` stage after each sub-step.
 
 5. **`/srsp-archive`** — Finalize the spec.
@@ -332,7 +397,7 @@ The framework supports many specs in parallel under `.claude/specs/`. Only one s
 - **`/srsp-status`** lists every spec with its stage and status, and offers to switch.
 - **`/srsp-switch`** lists all non-archived specs and updates `active-spec.txt` to the selected one.
 - **`/srsp-resume`** reads the active spec and recommends the next command for that spec.
-- **`/srsp-archive`** can move finalized specs to `.claude/specs/archive/`, keeping the active workspace tidy.
+- **`/srsp-archive`** marks a finished spec Done and moves it to `.claude/specs/archive/` in the same step, keeping the active workspace tidy.
 - All other skills operate on the active spec only; they prompt you to run `/srsp-switch` if you want to change context.
 
 ### Recommended multi-spec workflow
